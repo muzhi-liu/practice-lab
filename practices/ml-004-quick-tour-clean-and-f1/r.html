@@ -1,0 +1,1206 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+
+<title>ml-004 · Clean two columns and calculate F1 — R – Practice Lab</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="../../site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="../../site_libs/quarto-nav/headroom.min.js"></script>
+<script src="../../site_libs/clipboard/clipboard.min.js"></script>
+<script src="../../site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="../../site_libs/quarto-search/fuse.min.js"></script>
+<script src="../../site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="../../">
+<script src="../../site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="../../site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="../../site_libs/quarto-html/popper.min.js"></script>
+<script src="../../site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="../../site_libs/quarto-html/anchor.min.js"></script>
+<link href="../../site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="../../site_libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="../../site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="../../site_libs/bootstrap/bootstrap-3875f03ed0665a84e945c52a714aa764.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "navbar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "end",
+  "type": "overlay",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+<style>html{ scroll-behavior: smooth; }</style>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+<link rel="stylesheet" href="../../styles.css">
+</head>
+
+<body class="nav-sidebar docked nav-fixed quarto-light">
+
+<div id="quarto-search-results"></div>
+  <header id="quarto-header" class="headroom fixed-top">
+    <nav class="navbar navbar-expand-lg " data-bs-theme="dark">
+      <div class="navbar-container container-fluid">
+      <div class="navbar-brand-container mx-auto">
+    <a class="navbar-brand" href="../../index.html">
+    <span class="navbar-title">Practice Lab</span>
+    </a>
+  </div>
+            <div id="quarto-search" class="" title="Search"></div>
+          <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarCollapse" aria-controls="navbarCollapse" role="menu" aria-expanded="false" aria-label="Toggle navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+  <span class="navbar-toggler-icon"></span>
+</button>
+          <div class="collapse navbar-collapse" id="navbarCollapse">
+            <ul class="navbar-nav navbar-nav-scroll me-auto">
+  <li class="nav-item">
+    <a class="nav-link active" href="../../index.html" aria-current="page"> 
+<span class="menu-text">Home</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../dashboard.html"> 
+<span class="menu-text">Demo Dashboard</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../review-queue.html"> 
+<span class="menu-text">Demo Review Queue</span></a>
+  </li>  
+  <li class="nav-item">
+    <a class="nav-link" href="../../guide.html"> 
+<span class="menu-text">How to Use</span></a>
+  </li>  
+</ul>
+            <ul class="navbar-nav navbar-nav-scroll ms-auto">
+  <li class="nav-item compact">
+    <a class="nav-link" href="https://github.com/muzhi-liu/practice-lab"> <i class="bi bi-github" role="img" aria-label="GitHub repository">
+</i> 
+<span class="menu-text"></span></a>
+  </li>  
+</ul>
+          </div> <!-- /navcollapse -->
+            <div class="quarto-navbar-tools">
+</div>
+      </div> <!-- /container-fluid -->
+    </nav>
+  <nav class="quarto-secondary-nav">
+    <div class="container-fluid d-flex">
+      <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
+        <i class="bi bi-layout-text-sidebar-reverse"></i>
+      </button>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Practices</li><li class="breadcrumb-item"><a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html">Ml 004 Quick Tour Clean and F1</a></li><li class="breadcrumb-item"><a href="../../practices/ml-004-quick-tour-clean-and-f1/r.html">ml-004 · Clean two columns and calculate F1 — R</a></li></ol></nav>
+        <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
+        </a>
+    </div>
+  </nav>
+</header>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article page-navbar">
+<!-- sidebar -->
+  <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto">
+    <div class="sidebar-menu-container"> 
+    <ul class="list-unstyled mt-1">
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../index.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Use it yourself</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../dashboard.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Demo Dashboard</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../review-queue.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Demo Review Queue</span></a>
+  </div>
+</li>
+        <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../guide.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">How to Use the Lab</span></a>
+  </div>
+</li>
+        <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true">
+ <span class="menu-text">Practices</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-1" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-1" class="collapse list-unstyled sidebar-section depth1 show">  
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 001 Train Validation Split</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-2" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-2" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-001-train-validation-split/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-001 · Train/validation/test splitting — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-001-train-validation-split/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-001 · Train/validation/test splitting — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-001-train-validation-split/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-001 · Train/validation/test splitting — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 002 Asof Price Join</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-3" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-3" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-002-asof-price-join/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-002 · As-of price joins — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-002-asof-price-join/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-002 · As-of price joins — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-002-asof-price-join/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-002 · As-of price joins — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 003 Forest Vs Xgboost</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-4" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-4" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-003-forest-vs-xgboost/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-003 · Random forest vs gradient boosting — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-003-forest-vs-xgboost/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-003 · Random forest vs gradient boosting — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-003-forest-vs-xgboost/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-003 · Random forest vs gradient boosting — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true">
+ <span class="menu-text">Ml 004 Quick Tour Clean and F1</span></a>
+          <a class="sidebar-item-toggle text-start" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="true" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 show">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/r.html" class="sidebar-item-text sidebar-link active">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
+      </ul>
+  </li>
+    </ul>
+    </div>
+</nav>
+<div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul>
+  <li><a href="#problem-statement" id="toc-problem-statement" class="nav-link active" data-scroll-target="#problem-statement">Problem statement</a></li>
+  <li><a href="#learning-objectives" id="toc-learning-objectives" class="nav-link" data-scroll-target="#learning-objectives">Learning objectives</a></li>
+  <li><a href="#concepts-and-definitions" id="toc-concepts-and-definitions" class="nav-link" data-scroll-target="#concepts-and-definitions">Concepts and definitions</a></li>
+  <li><a href="#input-output-description" id="toc-input-output-description" class="nav-link" data-scroll-target="#input-output-description">Input / output description</a></li>
+  <li><a href="#before-coding-checklist" id="toc-before-coding-checklist" class="nav-link" data-scroll-target="#before-coding-checklist">Before-coding checklist</a></li>
+  <li><a href="#my-attempt" id="toc-my-attempt" class="nav-link" data-scroll-target="#my-attempt">My attempt</a></li>
+  <li><a href="#hint-1" id="toc-hint-1" class="nav-link" data-scroll-target="#hint-1">Hint 1</a></li>
+  <li><a href="#hint-2" id="toc-hint-2" class="nav-link" data-scroll-target="#hint-2">Hint 2</a></li>
+  <li><a href="#complete-solution" id="toc-complete-solution" class="nav-link" data-scroll-target="#complete-solution">Complete solution</a></li>
+  <li><a href="#line-by-line-explanation" id="toc-line-by-line-explanation" class="nav-link" data-scroll-target="#line-by-line-explanation">Line-by-line explanation</a></li>
+  <li><a href="#design-decisions" id="toc-design-decisions" class="nav-link" data-scroll-target="#design-decisions">Design decisions</a></li>
+  <li><a href="#common-mistakes" id="toc-common-mistakes" class="nav-link" data-scroll-target="#common-mistakes">Common mistakes</a></li>
+  <li><a href="#alternative-solution" id="toc-alternative-solution" class="nav-link" data-scroll-target="#alternative-solution">Alternative solution</a></li>
+  <li><a href="#extensions-and-harder-variants" id="toc-extensions-and-harder-variants" class="nav-link" data-scroll-target="#extensions-and-harder-variants">Extensions and harder variants</a></li>
+  <li><a href="#review-questions" id="toc-review-questions" class="nav-link" data-scroll-target="#review-questions">Review questions</a></li>
+  <li><a href="#personal-reflection" id="toc-personal-reflection" class="nav-link" data-scroll-target="#personal-reflection">Personal reflection</a></li>
+  <li><a href="#references-and-related-practices" id="toc-references-and-related-practices" class="nav-link" data-scroll-target="#references-and-related-practices">References and related practices</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default"><nav class="quarto-page-breadcrumbs quarto-title-breadcrumbs d-none d-lg-block" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item">Practices</li><li class="breadcrumb-item"><a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html">Ml 004 Quick Tour Clean and F1</a></li><li class="breadcrumb-item"><a href="../../practices/ml-004-quick-tour-clean-and-f1/r.html">ml-004 · Clean two columns and calculate F1 — R</a></li></ol></nav>
+<div class="quarto-title">
+<h1 class="title">ml-004 · Clean two columns and calculate F1 — R</h1>
+<p class="subtitle lead">Quick tour · approximately 10 minutes</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<!-- Practice ml-004. Cells are not executed at render time (see _quarto.yml);
+     run them interactively in Positron/VS Code with Ctrl+Shift+Enter. -->
+<section id="problem-statement" class="level2">
+<h2 class="anchored" data-anchor-id="problem-statement">Problem statement</h2>
+<p><a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a> <span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span></p>
+<p>A small synthetic customer table (n = 300, generated in-script with a fixed seed) arrives with two messy columns. <code>is_returning</code> should be Boolean but is stored as inconsistent strings — “True”, “true”, “FALSE”, “False”, plus a few stray “yes” entries that cannot be mapped with confidence and must become missing. <code>spend</code> should be numeric but is stored as text, including exactly one value with a leading “<span class="math inline">\(" and exactly one literal "N/A". Clean both columns
+(recognized Boolean strings to true/false, "yes" to missing; strip the "\)</span>”, turn “N/A” into missing), drop the rows left with any missing value and report how many were lost. Then make a seeded stratified 70/30 train/validation split on the binary <code>churned</code> label, fit a logistic regression of <code>churned</code> on <code>spend</code> and <code>is_returning</code>, predict on the validation set at the 0.5 probability threshold, and compute precision, recall, and F1 by hand from the four confusion counts (TP, FP, FN, TN) — no metric library calls. Python uses numpy/pandas with scikit-learn’s <code>LogisticRegression</code>; R uses base R with dplyr and <code>glm(family = binomial)</code>.</p>
+</section>
+<section id="learning-objectives" class="level2">
+<h2 class="anchored" data-anchor-id="learning-objectives">Learning objectives</h2>
+<p>After completing this practice you should be able to:</p>
+<ul>
+<li>normalize an inconsistent Boolean string column with <code>tolower(trimws(x))</code> plus explicit assignment, sending unrecognized tokens to <code>NA</code> instead of guessing</li>
+<li>clean a text numeric column (strip a “$” prefix with <code>sub()</code>, map “N/A” to <code>NA</code> <em>before</em> <code>as.numeric()</code> so the conversion never warns)</li>
+<li>write a seeded stratified 70/30 split by hand with a per-class <code>sample()</code></li>
+<li>fit <code>glm(..., family = binomial())</code>, get probabilities with <code>predict(type = "response")</code>, and threshold at 0.5</li>
+<li>compute precision, recall, and F1 directly from TP/FP/FN — including the zero-denominator conventions — and explain why F1 can sit far below accuracy</li>
+</ul>
+</section>
+<section id="concepts-and-definitions" class="level2">
+<h2 class="anchored" data-anchor-id="concepts-and-definitions">Concepts and definitions</h2>
+<p>See <a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html">concepts</a> for the shared background. R-specific notes: <code>rep(NA, n)</code> is <em>logical</em> NA, so filling it with TRUE/FALSE keeps a clean logical vector; <code>as.numeric()</code> on a character vector emits a “NAs introduced by coercion” warning for unparseable tokens — the tidy pattern is to set the known sentinels to <code>NA</code> first so any <em>remaining</em> warning is a real surprise; <code>predict.glm</code> returns log-odds by default, so <code>type = "response"</code> is required to get probabilities.</p>
+</section>
+<section id="input-output-description" class="level2">
+<h2 class="anchored" data-anchor-id="input-output-description">Input / output description</h2>
+<table class="caption-top table">
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="header">
+<th>Item</th>
+<th>Description</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Input</td>
+<td>One in-script data.frame, 300 rows — <code>customer_id</code> (chr), <code>is_returning</code> (chr: “True”/“true”/“FALSE”/“False” + six “yes”), <code>spend</code> (chr: “%.2f” numbers, one “$”-prefixed, one “N/A”), <code>churned</code> (int 0/1). Built with <code>set.seed(7)</code>.</td>
+</tr>
+<tr class="even">
+<td>Output</td>
+<td>Printed diagnostics: rows dropped in cleaning, train/valid sizes with positive shares, the four confusion counts, and precision/recall/F1 at threshold 0.5. <code>main()</code> also returns the same numbers invisibly as a list.</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section id="before-coding-checklist" class="level2">
+<h2 class="anchored" data-anchor-id="before-coding-checklist">Before-coding checklist</h2>
+<div class="callout callout-style-simple callout-important no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<ul class="task-list">
+<li><label><input type="checkbox">I can restate the problem without looking at it</label></li>
+<li><label><input type="checkbox">I know what the output should look like for a tiny example</label></li>
+<li><label><input type="checkbox">I have identified the tricky part</label></li>
+<li><label><input type="checkbox">I know how I will check my answer</label></li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="my-attempt" class="level2">
+<h2 class="anchored" data-anchor-id="my-attempt">My attempt</h2>
+<p>Work here. Run cells interactively; nothing below overwrites this section.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 1: generate the messy table (set.seed(7), n=300; Boolean strings</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># in mixed case + six "yes"; spend as text with one "$" and one "N/A")</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 2: clean both columns (tolower+map the Booleans, strip "$",</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># "N/A" -&gt; NA), drop rows with NA, report how many</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 3: seeded stratified 70/30 split by hand; check the positive</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># share of train vs valid</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 4: fit glm(churned ~ spend + is_returning, family = binomial());</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># predict(type = "response") on valid and threshold at 0.5</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 5: count TP/FP/FN/TN, then precision, recall, F1 by hand</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># (mind the zero-denominator cases)</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+</section>
+<section id="hint-1" class="level2">
+<h2 class="anchored" data-anchor-id="hint-1">Hint 1</h2>
+<div class="callout callout-style-default callout-tip callout-titled" title="Hint 1 — a nudge">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-1-contents" aria-controls="callout-1" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Hint 1 — a nudge
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-1" class="callout-1-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>For the Boolean column, normalize first: <code>low &lt;- tolower(trimws(x))</code>, start from <code>out &lt;- rep(NA, length(x))</code>, and assign only the two tokens you recognize — everything else (like “yes”) stays <code>NA</code> by construction. For the split, “stratified” just means: <code>sample()</code> the row indices separately inside each class of <code>churned</code>, take 70% of each, and combine.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="hint-2" class="level2">
+<h2 class="anchored" data-anchor-id="hint-2">Hint 2</h2>
+<div class="callout callout-style-default callout-tip callout-titled" title="Hint 2 — almost a spoiler">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-2-contents" aria-controls="callout-2" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Tip</span>Hint 2 — almost a spoiler
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-2" class="callout-2-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Spend: <code>s &lt;- trimws(x); s[s == "N/A"] &lt;- NA; as.numeric(sub("^\\$", "", s))</code> — sentinel first, so <code>as.numeric</code> never warns. Split: for each level, <code>rows &lt;- which(df$churned == lvl)</code>, then <code>sample(rows, round(0.7 * length(rows)))</code> into the train index; validation is <code>df[-train_idx, ]</code>. Model: <code>proba &lt;- predict(model, newdata = valid, type = "response")</code> (not the default link scale!), <code>pred &lt;- as.integer(proba &gt;= 0.5)</code>. Metrics: <code>tp &lt;- sum(pred == 1 &amp; y == 1)</code> and so on; then <code>precision = tp/(tp+fp)</code>, <code>recall = tp/(tp+fn)</code>, <code>f1 = 2*precision*recall/(precision+recall)</code> — each guarded so a zero denominator returns 0 instead of NaN.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="complete-solution" class="level2">
+<h2 class="anchored" data-anchor-id="complete-solution">Complete solution</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Official solution — open only after a real attempt">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Official solution — open only after a real attempt
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The official, tested script lives at <code>solutions/solution.R</code>. Run it with:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">Rscript</span> practices/ml-004-quick-tour-clean-and-f1/solutions/solution.R</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Core of the solution (data generation and printing omitted here):</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>clean_boolean <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  low <span class="ot">&lt;-</span> <span class="fu">tolower</span>(<span class="fu">trimws</span>(x))</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  out <span class="ot">&lt;-</span> <span class="fu">rep</span>(<span class="cn">NA</span>, <span class="fu">length</span>(x))</span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  out[low <span class="sc">==</span> <span class="st">"true"</span>] <span class="ot">&lt;-</span> <span class="cn">TRUE</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  out[low <span class="sc">==</span> <span class="st">"false"</span>] <span class="ot">&lt;-</span> <span class="cn">FALSE</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  out</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>clean_spend <span class="ot">&lt;-</span> <span class="cf">function</span>(x) {</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>  s <span class="ot">&lt;-</span> <span class="fu">trimws</span>(x)</span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>  s[s <span class="sc">==</span> <span class="st">"N/A"</span>] <span class="ot">&lt;-</span> <span class="cn">NA</span></span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">as.numeric</span>(<span class="fu">sub</span>(<span class="st">"^</span><span class="sc">\\</span><span class="st">$"</span>, <span class="st">""</span>, s))</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>stratified_split <span class="ot">&lt;-</span> <span class="cf">function</span>(df, <span class="at">label_col =</span> <span class="st">"churned"</span>,</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>                             <span class="at">train_frac =</span> <span class="fl">0.7</span>, <span class="at">seed =</span> <span class="dv">7</span>L) {</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>  <span class="fu">set.seed</span>(seed)</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>  train_idx <span class="ot">&lt;-</span> <span class="fu">integer</span>(<span class="dv">0</span>)</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>  <span class="cf">for</span> (lvl <span class="cf">in</span> <span class="fu">sort</span>(<span class="fu">unique</span>(df[[label_col]]))) {</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    rows <span class="ot">&lt;-</span> <span class="fu">which</span>(df[[label_col]] <span class="sc">==</span> lvl)</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    train_idx <span class="ot">&lt;-</span> <span class="fu">c</span>(train_idx, <span class="fu">sample</span>(rows, <span class="fu">round</span>(train_frac <span class="sc">*</span> <span class="fu">length</span>(rows))))</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>  train_idx <span class="ot">&lt;-</span> <span class="fu">sort</span>(train_idx)</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">train =</span> df[train_idx, , <span class="at">drop =</span> <span class="cn">FALSE</span>],</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>       <span class="at">valid =</span> df[<span class="sc">-</span>train_idx, , <span class="at">drop =</span> <span class="cn">FALSE</span>])</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a>precision_recall_f1 <span class="ot">&lt;-</span> <span class="cf">function</span>(tp, fp, fn) {</span>
+<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a>  precision <span class="ot">&lt;-</span> <span class="cf">if</span> (tp <span class="sc">+</span> fp <span class="sc">&gt;</span> <span class="dv">0</span>) tp <span class="sc">/</span> (tp <span class="sc">+</span> fp) <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a>  recall <span class="ot">&lt;-</span> <span class="cf">if</span> (tp <span class="sc">+</span> fn <span class="sc">&gt;</span> <span class="dv">0</span>) tp <span class="sc">/</span> (tp <span class="sc">+</span> fn) <span class="cf">else</span> <span class="dv">0</span></span>
+<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a>  f1 <span class="ot">&lt;-</span> <span class="cf">if</span> (precision <span class="sc">+</span> recall <span class="sc">&gt;</span> <span class="dv">0</span>) {</span>
+<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a>    <span class="dv">2</span> <span class="sc">*</span> precision <span class="sc">*</span> recall <span class="sc">/</span> (precision <span class="sc">+</span> recall)</span>
+<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a>  } <span class="cf">else</span> {</span>
+<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a>    <span class="dv">0</span></span>
+<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a>  }</span>
+<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a>  <span class="fu">list</span>(<span class="at">precision =</span> precision, <span class="at">recall =</span> recall, <span class="at">f1 =</span> f1)</span>
+<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a>}</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>With seed 7 the script reports: 7 rows dropped (six “yes” + one “N/A”), 293 clean rows, a 205/88 split with positive shares 0.415 / 0.420, confusion counts TP=14 FP=11 FN=23 TN=40, precision 0.5600, recall 0.3784, F1 0.4516 — while plain accuracy would be a flattering 0.614. (R’s RNG differs from numpy’s, so the exact figures differ from the Python page while every qualitative conclusion is identical.)</p>
+</div>
+</div>
+</div>
+</section>
+<section id="line-by-line-explanation" class="level2">
+<h2 class="anchored" data-anchor-id="line-by-line-explanation">Line-by-line explanation</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="What each part does">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>What each part does
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<ul>
+<li><code>tolower(trimws(x))</code>: normalizes each token before matching so every casing of true/false compares equal.</li>
+<li><code>out &lt;- rep(NA, length(x))</code> + two assignments: starting from all-NA and assigning only recognized tokens means “yes” stays <code>NA</code> without ever being mentioned — the “don’t guess” rule by construction. <code>rep(NA, ...)</code> is logical, so the vector stays logical after the TRUE/FALSE fills.</li>
+<li><code>s[s == "N/A"] &lt;- NA</code> <em>before</em> <code>as.numeric(sub("^\\$", "", s))</code>: the known sentinel is removed first, so a coercion warning from <code>as.numeric</code> can only mean a genuinely unexpected token — warnings stay meaningful.</li>
+<li><code>dplyr::filter(out, !is.na(is_returning), !is.na(spend))</code> plus a computed <code>n_dropped</code>: rows are removed, but the count is reported — cleaning should never be invisible.</li>
+<li>The split loop: <code>which(df[[label_col]] == lvl)</code> isolates each class, <code>sample()</code> under <code>set.seed(7)</code> shuffles reproducibly, <code>round(0.7 * n)</code> sizes the train share, and <code>df[-train_idx, ]</code> is everything else. Because sampling happens per class, both parts inherit the overall positive share.</li>
+<li><code>predict(model, newdata = valid, type = "response")</code>: <code>glm</code> predictions default to the link (log-odds) scale; <code>type = "response"</code> gives probabilities, and <code>proba &gt;= 0.5</code> makes the hard calls.</li>
+<li><code>confusion_counts</code>: four vectorized <code>sum(pred == a &amp; y == b)</code> counts — no metric package.</li>
+<li><code>precision_recall_f1</code>: each ratio guarded so TP+FP = 0 (no predicted positives) or a 0/0 F1 returns 0 by convention rather than NaN.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+<section id="design-decisions" class="level2">
+<h2 class="anchored" data-anchor-id="design-decisions">Design decisions</h2>
+<ul>
+<li><strong>All-NA-then-assign over nested <code>ifelse</code>.</strong> One initialization plus two assignments states the cleaning policy in three lines, keeps the vector logical, and makes the miss-behavior (NA, not a default) structural.</li>
+<li><strong>Sentinel-before-coercion in <code>clean_spend</code>.</strong> Handling “N/A” first means <code>as.numeric</code> runs warning-free on good data, so any future warning is a real signal — quick-tour data should never train the habit of <code>suppressWarnings()</code>.</li>
+<li><strong>A hand-written stratified split.</strong> <code>rsample</code> or <code>caret</code> would do it, but writing the per-class <code>sample()</code> once makes the meaning of “stratified” concrete — and it is only seven lines.</li>
+<li><strong>Metrics by hand.</strong> <code>yardstick::f_meas</code> is one call away; the point of the practice is knowing what it computes, including the zero-denominator conventions.</li>
+<li><strong>A deliberately modest F1 (0.45).</strong> Two weak features and a 0.5 threshold on ~42% positives keep F1 well below accuracy (0.61) — the gap <em>is</em> the lesson, not a bug in the data.</li>
+</ul>
+</section>
+<section id="common-mistakes" class="level2">
+<h2 class="anchored" data-anchor-id="common-mistakes">Common mistakes</h2>
+<ul>
+<li>Mapping “yes” to TRUE because it “obviously” means yes — fabricates a feature value from an unknown data-entry path; unrecognized tokens must become NA.</li>
+<li>Calling <code>as.numeric()</code> on the raw column and ignoring the coercion warning — the “$” value silently becomes NA and gets dropped, instead of being repaired.</li>
+<li>Using <code>as.logical(x)</code> for the cleaning — it happens to map “True”/“FALSE” variants but is exactly the silent-guess habit this practice warns against, and its rules surprise (“T” → TRUE).</li>
+<li>Forgetting <code>type = "response"</code> in <code>predict.glm</code> — log-odds thresholded at 0.5 is a probability threshold of about 0.62, silently shifting every confusion count.</li>
+<li>Splitting with one global <code>sample()</code> — no stratification, so the validation positive share drifts and the metrics move with it.</li>
+<li>Computing F1 as the plain average of precision and recall — it is the <em>harmonic</em> mean, which punishes imbalance between them.</li>
+<li>Letting <code>tp / (tp + fp)</code> produce <code>NaN</code> when nothing is predicted positive instead of applying the precision-is-zero convention.</li>
+</ul>
+</section>
+<section id="alternative-solution" class="level2">
+<h2 class="anchored" data-anchor-id="alternative-solution">Alternative solution</h2>
+<div class="callout callout-style-default callout-note callout-titled" title="Another way to do it">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Another way to do it
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>A tidyverse-flavored variant does the cleaning inside one <code>mutate</code> with <code>dplyr::case_match(tolower(trimws(is_returning)), "true" ~ TRUE, "false" ~ FALSE, .default = NA)</code> and <code>readr::parse_number(spend, na = "N/A")</code> (which strips “$” itself), and the counts with <code>dplyr::count(valid, churned, pred)</code>. For the metrics, <code>yardstick::precision/recall/f_meas</code> provide a cross-check that your hand computation matches, and <code>F1 = 2*TP / (2*TP + FP + FN)</code> is an algebraically identical one-liner that sidesteps the intermediate divisions entirely. A <code>table(pred, y)</code> confusion matrix works too — but index it by <em>names</em> (<code>tab["1", "1"]</code>), since a class absent from the predictions drops its row.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="extensions-and-harder-variants" class="level2">
+<h2 class="anchored" data-anchor-id="extensions-and-harder-variants">Extensions and harder variants</h2>
+<ul>
+<li>Sweep the threshold from 0.1 to 0.9 and plot precision, recall, and F1 against it; find the F1-maximizing threshold on validation.</li>
+<li>Add more mess: thousands separators (“1,204.50”), empty strings, and a “TRUE” with trailing whitespace — extend the cleaners without breaking the existing tests.</li>
+<li>Replace the drop-rows policy with imputation (median spend, missing-as- category for the Boolean) and compare validation F1.</li>
+<li>Compute a 95% bootstrap confidence interval for F1 by resampling the validation set; how wide is it at n = 88?</li>
+<li>Repeat the split with 20 different seeds and report the spread of F1 — how much of the number is signal vs split luck?</li>
+</ul>
+</section>
+<section id="review-questions" class="level2">
+<h2 class="anchored" data-anchor-id="review-questions">Review questions</h2>
+<p>Answer out loud <em>before</em> expanding.</p>
+<div class="callout callout-style-default callout-caution callout-titled" title="Q1. Why do the stray 'yes' entries become NA rather than TRUE, and what would change in the results if you mapped them to TRUE instead?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Q1. Why do the stray ‘yes’ entries become NA rather than TRUE, and what would change in the results if you mapped them to TRUE instead?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>“yes” violates the column’s True/False contract, so it signals a different data-entry path whose meaning is unverified — mapping it to TRUE fabricates data. Practically, the six “yes” rows would survive cleaning with <code>is_returning = TRUE</code>, <code>n_dropped</code> would fall from 7 to 1, and those rows would enter the split, the fit, and possibly the confusion counts — every downstream number changes on the strength of a guess.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Q2. Why must the 'N/A' sentinel be set to NA before calling as.numeric, rather than letting the coercion warning handle it?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Q2. Why must the ‘N/A’ sentinel be set to NA before calling as.numeric, rather than letting the coercion warning handle it?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p><code>as.numeric</code> coerces <em>every</em> unparseable token to NA with one generic warning, so “N/A” (expected) and a future “12,50” (a bug) become indistinguishable — and once you get used to the warning, you stop reading it. Removing the known sentinel first makes the happy path warning-free, so any warning that does appear is guaranteed to be new mess worth investigating. Same principle as Python’s <code>errors="raise"</code>: handle the known, crash (or warn loudly) on the unknown.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Q3. What does predict() return for a glm by default, and what exactly goes wrong if you threshold that at 0.5?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-8-contents" aria-controls="callout-8" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Q3. What does predict() return for a glm by default, and what exactly goes wrong if you threshold that at 0.5?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-8" class="callout-8-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The linear predictor — log-odds — not probabilities. Log-odds of 0.5 corresponds to a probability of <code>plogis(0.5)</code> ≈ 0.62, so thresholding the default output at 0.5 is really a ~0.62 probability cutoff: fewer predicted positives, inflated precision, depressed recall, and no error or warning anywhere. <code>type = "response"</code> applies the inverse link and returns probabilities in [0, 1].</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Q4. With TP=14, FP=11, FN=23, TN=40, accuracy is 0.614 but F1 is 0.452. Which cells explain the gap, and what is the general lesson?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-9-contents" aria-controls="callout-9" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Q4. With TP=14, FP=11, FN=23, TN=40, accuracy is 0.614 but F1 is 0.452. Which cells explain the gap, and what is the general lesson?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-9" class="callout-9-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>The 23 false negatives (with the 40 true negatives propping accuracy up). Accuracy counts TN as success; F1 ignores TN entirely and is dragged down by recall = 14/37 ≈ 0.378. The lesson: accuracy mostly measures how easy the negatives are, while F1 measures how well you actually find and trust positives — report it (or precision and recall separately) whenever the positive class is the one you care about.</p>
+</div>
+</div>
+</div>
+<div class="callout callout-style-default callout-caution callout-titled" title="Q5. A model predicts no positives at all. What are precision, recall, and F1 under the conventions used here, and why is defining them (rather than returning NaN) the right call?">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-10-contents" aria-controls="callout-10" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Caution</span>Q5. A model predicts no positives at all. What are precision, recall, and F1 under the conventions used here, and why is defining them (rather than returning NaN) the right call?
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-10" class="callout-10-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>TP = FP = 0, so precision’s denominator is 0 → precision = 0 by convention; recall = 0/(0 + FN) = 0 (defined normally when FN &gt; 0); their sum is 0, so F1 = 0 by the second guard. Returning 0 is right because “predicts nothing” is a legitimate — terrible — classifier that threshold sweeps and baseline comparisons must be able to score; a NaN would poison downstream summaries and conflate “worst possible score” with “undefined computation”.</p>
+</div>
+</div>
+</div>
+</section>
+<section id="personal-reflection" class="level2">
+<h2 class="anchored" data-anchor-id="personal-reflection">Personal reflection</h2>
+<p><em>What was hard? What would you do differently? Date your entries.</em></p>
+</section>
+<section id="references-and-related-practices" class="level2">
+<h2 class="anchored" data-anchor-id="references-and-related-practices">References and related practices</h2>
+<ul>
+<li>R documentation: <code>?glm</code>, <code>?predict.glm</code> (the <code>type</code> argument), <code>?sample</code></li>
+<li>dplyr <code>case_match()</code> and readr <code>parse_number()</code> for the tidyverse cleaning idioms shown in the alternative</li>
+<li>Practice ml-001 (train/validation/test splitting) for the full three-way split and leakage story this quick tour previews</li>
+<li><a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html">concepts</a> and the Python version of this practice (<a href="../../practices/ml-004-quick-tour-clean-and-f1/python.html">python</a>)</li>
+</ul>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp("https:\/\/muzhi-liu\.com\/practice-lab\/");
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+            // target, if specified
+            link.setAttribute("target", "_blank");
+            if (link.getAttribute("rel") === null) {
+              link.setAttribute("rel", "noopener");
+            }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+<footer class="footer">
+  <div class="nav-footer">
+    <div class="nav-footer-left">
+<p>Practice Lab — local-first practice for R and Python. By <a href="https://muzhi-liu.com">Muzhi Liu</a>.</p>
+</div>   
+    <div class="nav-footer-center">
+      &nbsp;
+    </div>
+    <div class="nav-footer-right">
+<p><a href="https://github.com/muzhi-liu/practice-lab">Source</a></p>
+</div>
+  </div>
+</footer>
+
+
+
+
+<script src="../../site_libs/quarto-html/zenscroll-min.js"></script>
+</body></html>

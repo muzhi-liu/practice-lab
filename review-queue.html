@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>Review Queue – Practice Lab</title>
+<title>Demo Review Queue – Practice Lab</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -137,11 +137,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./dashboard.html"> 
-<span class="menu-text">Dashboard</span></a>
+<span class="menu-text">Demo Dashboard</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./review-queue.html"> 
-<span class="menu-text">Review Queue</span></a>
+<span class="menu-text">Demo Review Queue</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./guide.html"> 
@@ -165,7 +165,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
       <button type="button" class="quarto-btn-toggle btn" data-bs-toggle="collapse" role="button" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">
         <i class="bi bi-layout-text-sidebar-reverse"></i>
       </button>
-        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./review-queue.html">Review Queue</a></li></ol></nav>
+        <nav class="quarto-page-breadcrumbs" aria-label="breadcrumb"><ol class="breadcrumb"><li class="breadcrumb-item"><a href="./review-queue.html">Demo Review Queue</a></li></ol></nav>
         <a class="flex-grow-1" role="navigation" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item" aria-controls="quarto-sidebar" aria-expanded="false" aria-label="Toggle sidebar navigation" onclick="if (window.quartoToggleHeadroom) { window.quartoToggleHeadroom(); }">      
         </a>
     </div>
@@ -180,19 +180,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Practice Lab</span></a>
+ <span class="menu-text">Use it yourself</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dashboard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dashboard</span></a>
+ <span class="menu-text">Demo Dashboard</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./review-queue.html" class="sidebar-item-text sidebar-link active">
- <span class="menu-text">Review Queue</span></a>
+ <span class="menu-text">Demo Review Queue</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -297,6 +297,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
       </ul>
   </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 004 Quick Tour Clean and F1</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
       </ul>
   </li>
     </ul>
@@ -320,7 +349,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 <header id="title-block-header" class="quarto-title-block default">
 <div class="quarto-title">
-<h1 class="title">Review Queue</h1>
+<h1 class="title">Demo Review Queue</h1>
 </div>
 
 
@@ -337,6 +366,16 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </header>
 
 
+<div class="callout callout-style-simple callout-important no-icon">
+<div class="callout-body d-flex">
+<div class="callout-icon-container">
+<i class="callout-icon no-icon"></i>
+</div>
+<div class="callout-body-container">
+<p>This is a read-only demonstration using synthetic practices and fabricated progress. The local application additionally supports question entry, editor launching, live attempts, mistake recording, and review scheduling.</p>
+</div>
+</div>
+</div>
 <p>Spaced review keeps solved problems from quietly evaporating. Each completed practice has a <code>next_review</code> date; when the date arrives it shows up here and in <code>python tools/review.py due</code>.</p>
 <section id="due-today" class="level2">
 <h2 class="anchored" data-anchor-id="due-today">Due today</h2>
@@ -817,7 +856,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Practice Lab — built by Muzhi Liu with <a href="https://quarto.org">Quarto</a> and <a href="https://claude.com/claude-code">Claude Code</a>.</p>
+<p>Practice Lab — local-first practice for R and Python. By <a href="https://muzhi-liu.com">Muzhi Liu</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

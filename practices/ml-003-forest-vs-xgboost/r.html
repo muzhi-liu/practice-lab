@@ -137,11 +137,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../dashboard.html"> 
-<span class="menu-text">Dashboard</span></a>
+<span class="menu-text">Demo Dashboard</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../review-queue.html"> 
-<span class="menu-text">Review Queue</span></a>
+<span class="menu-text">Demo Review Queue</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../guide.html"> 
@@ -180,19 +180,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Practice Lab</span></a>
+ <span class="menu-text">Use it yourself</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../dashboard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dashboard</span></a>
+ <span class="menu-text">Demo Dashboard</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../review-queue.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Review Queue</span></a>
+ <span class="menu-text">Demo Review Queue</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -297,6 +297,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
       </ul>
   </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 004 Quick Tour Clean and F1</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
       </ul>
   </li>
     </ul>
@@ -355,6 +384,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
      run them interactively in Positron/VS Code with Ctrl+Shift+Enter. -->
 <section id="problem-statement" class="level2">
 <h2 class="anchored" data-anchor-id="problem-statement">Problem statement</h2>
+<p><a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a> <span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span></p>
 <p>Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome <code>y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise</code>, with <code>f6</code>-<code>f8</code> pure noise features, seed 42. On one fixed train/validation split (80/20), compare a <code>ranger</code> random forest (near defaults) against xgboost — via the <code>xgb.train()</code> + <code>xgb.DMatrix()</code> API — at eta 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit xgboost once more with <code>early_stopping_rounds</code> and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the-mean baseline, the RF column barely moves across sizes while the xgboost columns move a lot, early stopping halts before the round budget, and <code>f6</code>-<code>f8</code> sit at the bottom of both importance rankings.</p>
 </section>
 <section id="learning-objectives" class="level2">
@@ -1172,7 +1202,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Practice Lab — built by Muzhi Liu with <a href="https://quarto.org">Quarto</a> and <a href="https://claude.com/claude-code">Claude Code</a>.</p>
+<p>Practice Lab — local-first practice for R and Python. By <a href="https://muzhi-liu.com">Muzhi Liu</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

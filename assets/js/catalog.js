@@ -33,15 +33,29 @@ window.CPL = (function () {
     const pages = Object.entries(p.pages)
       .map(([name, href]) => `<a href="${href}">${name}</a>`)
       .join(" · ");
+    const demo = p.demo
+      ? `<br><small>attempts: ${p.demo.attempt_count} · confidence ${p.confidence}/5` +
+        (p.demo.improvement ? ` · ${p.demo.improvement}` : "") +
+        (p.demo.last_mistake ? `<br>last mistake: ${p.demo.last_mistake}` : "") +
+        `</small>`
+      : "";
     return `<tr>
       <td><strong>${p.id}</strong></td>
       <td><a href="${p.pages.concepts || Object.values(p.pages)[0]}">${p.title}</a><br>
-          <small>${pages}</small></td>
+          <small>${pages}</small>${demo}</td>
       <td>${langs}</td>
       <td>${topics}</td>
       <td>${tag("difficulty " + p.difficulty, "difficulty")}</td>
       <td>${tag(p.status, "status-" + p.status)}</td>
     </tr>`;
+  }
+
+  function demoBanner(data) {
+    if (!data.fabricated) return "";
+    return `<p class="cpl-demo-note"><em>Fabricated demonstration data,
+      generated relative to the site build date (as of ${data.as_of}).
+      Nothing here is real practice history; the local application shows
+      your own.</em></p>`;
   }
 
   function renderTable(container, practices) {
@@ -123,6 +137,8 @@ window.CPL = (function () {
   async function renderDashboard(practicesPath, progressPath) {
     const [pd, gd] = await Promise.all([fetchJson(practicesPath), fetchJson(progressPath)]);
     const practices = pd.practices;
+    const statsEl = document.getElementById("stats");
+    if (statsEl) statsEl.insertAdjacentHTML("beforebegin", demoBanner(pd));
     const byId = Object.fromEntries(practices.map((p) => [p.id, p]));
 
     const count = (fn) => {
@@ -183,6 +199,7 @@ window.CPL = (function () {
     const container = document.getElementById("due-queue");
     try {
       const [pd, gd] = await Promise.all([fetchJson(practicesPath), fetchJson(progressPath)]);
+      container.insertAdjacentHTML("beforebegin", demoBanner(pd));
       const byId = Object.fromEntries(pd.practices.map((p) => [p.id, p]));
       const due = dueEntries(gd);
       if (!due.length) {

@@ -137,11 +137,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../dashboard.html"> 
-<span class="menu-text">Dashboard</span></a>
+<span class="menu-text">Demo Dashboard</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../review-queue.html"> 
-<span class="menu-text">Review Queue</span></a>
+<span class="menu-text">Demo Review Queue</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="../../guide.html"> 
@@ -180,19 +180,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Practice Lab</span></a>
+ <span class="menu-text">Use it yourself</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../dashboard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dashboard</span></a>
+ <span class="menu-text">Demo Dashboard</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../../review-queue.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Review Queue</span></a>
+ <span class="menu-text">Demo Review Queue</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -297,6 +297,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
       </ul>
   </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 004 Quick Tour Clean and F1</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../practices/ml-004-quick-tour-clean-and-f1/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
       </ul>
   </li>
     </ul>
@@ -355,6 +384,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
      run them interactively in Positron/VS Code with Ctrl+Shift+Enter. -->
 <section id="problem-statement" class="level2">
 <h2 class="anchored" data-anchor-id="problem-statement">Problem statement</h2>
+<p><a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a> <span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span></p>
 <p>Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome <code>y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise</code>, with <code>f6</code>-<code>f8</code> pure noise features, seed 42. On one fixed train/validation split (80/20), compare <code>RandomForestRegressor</code> (all defaults) against <code>XGBRegressor</code> at learning rates 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit XGBoost once more with <code>early_stopping_rounds</code> and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the- mean baseline, the RF column barely moves across sizes while the XGBoost columns move a lot, early stopping halts before the round budget, and the noise features <code>f6</code>-<code>f8</code> sit at the bottom of both importance rankings.</p>
 </section>
 <section id="learning-objectives" class="level2">
@@ -418,25 +448,25 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <section id="my-attempt" class="level2">
 <h2 class="anchored" data-anchor-id="my-attempt">My attempt</h2>
 <p>Work here. Run cells interactively; nothing below overwrites this section.</p>
-<div id="a51ae6dc" class="cell">
+<div id="58fbb001" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 1: simulate the data (n=2000, 8 uniform features, nonlinear</span></span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># signal on f1-f5 only, seed 42) and make an 80/20 train/validation split.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="2159d7c8" class="cell">
+<div id="f6dfbd0e" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 2: baseline RMSE (predict the training mean), then fit</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"># RandomForestRegressor with defaults at n_estimators in [25, 50, 100, 200,</span></span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 400] and record validation RMSE for each size.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="ba621e59" class="cell">
+<div id="2da590f3" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 3: same sizes for XGBRegressor (max_depth=3) at learning_rate</span></span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"># 0.30 and 0.05; assemble the three curves into one comparison table.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="71bfb7c6" class="cell">
+<div id="5f92ce65" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 4: refit XGBoost with n_estimators=500 and</span></span>
 <span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"># early_stopping_rounds=30 monitored on the validation set; report</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># best_iteration and the resulting RMSE.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
-<div id="d0a968f0" class="cell">
+<div id="8b6c0cb9" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Milestone 5: compare top-3 feature importances (RF impurity vs XGB gain)</span></span>
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"># and check how much importance lands on the noise features f6-f8.</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
@@ -496,7 +526,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The official, tested script lives at <code>solutions/solution.py</code>. Run it with:</p>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6"><pre class="sourceCode bash code-with-copy"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> practices/ml-003-forest-vs-xgboost/solutions/solution.py</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Core code (the script adds a <code>main()</code> that prints the full report):</p>
-<div id="83bd3478" class="cell">
+<div id="977c0f29" class="cell">
 <div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> pandas <span class="im">as</span> pd</span>
 <span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> sklearn.ensemble <span class="im">import</span> RandomForestRegressor</span>
@@ -1155,7 +1185,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Practice Lab — built by Muzhi Liu with <a href="https://quarto.org">Quarto</a> and <a href="https://claude.com/claude-code">Claude Code</a>.</p>
+<p>Practice Lab — local-first practice for R and Python. By <a href="https://muzhi-liu.com">Muzhi Liu</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

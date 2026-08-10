@@ -137,11 +137,11 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./dashboard.html"> 
-<span class="menu-text">Dashboard</span></a>
+<span class="menu-text">Demo Dashboard</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./review-queue.html"> 
-<span class="menu-text">Review Queue</span></a>
+<span class="menu-text">Demo Review Queue</span></a>
   </li>  
   <li class="nav-item">
     <a class="nav-link" href="./guide.html"> 
@@ -180,19 +180,19 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./index.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Practice Lab</span></a>
+ <span class="menu-text">Use it yourself</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./dashboard.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Dashboard</span></a>
+ <span class="menu-text">Demo Dashboard</span></a>
   </div>
 </li>
         <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="./review-queue.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Review Queue</span></a>
+ <span class="menu-text">Demo Review Queue</span></a>
   </div>
 </li>
         <li class="sidebar-item">
@@ -297,6 +297,35 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </li>
       </ul>
   </li>
+          <li class="sidebar-item sidebar-item-section">
+      <div class="sidebar-item-container"> 
+            <a class="sidebar-item-text sidebar-link text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false">
+ <span class="menu-text">Ml 004 Quick Tour Clean and F1</span></a>
+          <a class="sidebar-item-toggle text-start collapsed" data-bs-toggle="collapse" data-bs-target="#quarto-sidebar-section-5" role="navigation" aria-expanded="false" aria-label="Toggle section">
+            <i class="bi bi-chevron-right ms-2"></i>
+          </a> 
+      </div>
+      <ul id="quarto-sidebar-section-5" class="collapse list-unstyled sidebar-section depth2 ">  
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/concepts.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Concepts</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/python.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — Python</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="./practices/ml-004-quick-tour-clean-and-f1/r.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">ml-004 · Clean two columns and calculate F1 — R</span></a>
+  </div>
+</li>
+      </ul>
+  </li>
       </ul>
   </li>
     </ul>
@@ -370,7 +399,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <h2 class="anchored" data-anchor-id="creating-a-new-practice">Creating a new practice</h2>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode powershell code-with-copy"><code class="sourceCode powershell"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>python tools<span class="op">/</span>new_practice<span class="op">.</span><span class="fu">py</span> <span class="op">--</span>title <span class="st">"Train-validation-test split"</span> `</span>
 <span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="op">--</span>topics machine-learning<span class="op">,</span>validation <span class="op">--</span>languages python<span class="op">,</span><span class="fu">r</span> <span class="op">--</span>difficulty <span class="dv">2</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
-<p>The generator assigns the next sequential id, creates the folder from the templates, validates the metadata, rebuilds the dashboard data, and prints exactly which files to edit next. Add the new pages to the <code>sidebar:</code> section of <code>_quarto.yml</code> when you want them in the site navigation.</p>
+<p>The generator assigns the next sequential id, creates the folder from the templates, validates the metadata, rebuilds the dashboard data, and prints exactly which files to edit next. New practices appear in the site navigation automatically - no configuration files to edit.</p>
 <p>Write the official solution as a plain script in the practice’s <code>solutions/</code> folder and give it a test in <code>tests/</code> — the check suite then proves forever that your solution still runs.</p>
 </section>
 <section id="running-official-solutions" class="level2">
@@ -805,7 +834,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <footer class="footer">
   <div class="nav-footer">
     <div class="nav-footer-left">
-<p>Practice Lab — built by Muzhi Liu with <a href="https://quarto.org">Quarto</a> and <a href="https://claude.com/claude-code">Claude Code</a>.</p>
+<p>Practice Lab — local-first practice for R and Python. By <a href="https://muzhi-liu.com">Muzhi Liu</a>.</p>
 </div>   
     <div class="nav-footer-center">
       &nbsp;

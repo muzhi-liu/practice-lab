@@ -1,4 +1,6 @@
 {
+  "as_of": "2026-08-10",
+  "fabricated": true,
   "practices": [
     {
       "id": "ml-001",
@@ -15,13 +17,20 @@
       "difficulty": 2,
       "estimated_minutes": 60,
       "status": "review",
-      "confidence": 3,
+      "confidence": 4,
       "date_created": "2026-08-10",
       "date_updated": "2026-08-10",
       "pages": {
         "concepts": "practices/ml-001-train-validation-split/concepts.html",
         "python": "practices/ml-001-train-validation-split/python.html",
         "r": "practices/ml-001-train-validation-split/r.html"
+      },
+      "demo": {
+        "attempt_count": 3,
+        "last_mistake": "",
+        "mistake_categories": [],
+        "history_count": 3,
+        "improvement": "confidence 2 -> 4, time 55 -> 25 min"
       }
     },
     {
@@ -47,6 +56,15 @@
         "concepts": "practices/ml-002-asof-price-join/concepts.html",
         "python": "practices/ml-002-asof-price-join/python.html",
         "r": "practices/ml-002-asof-price-join/r.html"
+      },
+      "demo": {
+        "attempt_count": 2,
+        "last_mistake": "Joined on product_id only and attached future prices again",
+        "mistake_categories": [
+          "join-logic",
+          "leakage"
+        ],
+        "history_count": 2
       }
     },
     {
@@ -71,6 +89,45 @@
         "concepts": "practices/ml-003-forest-vs-xgboost/concepts.html",
         "python": "practices/ml-003-forest-vs-xgboost/python.html",
         "r": "practices/ml-003-forest-vs-xgboost/r.html"
+      },
+      "demo": {
+        "attempt_count": 0,
+        "last_mistake": "",
+        "mistake_categories": [],
+        "history_count": 0
+      }
+    },
+    {
+      "id": "ml-004",
+      "title": "Quick practice: clean two columns and calculate F1",
+      "dir": "ml-004-quick-tour-clean-and-f1",
+      "topics": [
+        "quick-tour",
+        "data-cleaning",
+        "classification"
+      ],
+      "languages": [
+        "python",
+        "r"
+      ],
+      "difficulty": 1,
+      "estimated_minutes": 10,
+      "status": "learning",
+      "confidence": 3,
+      "date_created": "2026-08-10",
+      "date_updated": "2026-08-10",
+      "pages": {
+        "concepts": "practices/ml-004-quick-tour-clean-and-f1/concepts.html",
+        "python": "practices/ml-004-quick-tour-clean-and-f1/python.html",
+        "r": "practices/ml-004-quick-tour-clean-and-f1/r.html"
+      },
+      "demo": {
+        "attempt_count": 1,
+        "last_mistake": "Mapped unparseable booleans to False instead of missing",
+        "mistake_categories": [
+          "data-types"
+        ],
+        "history_count": 1
       }
     }
   ]
