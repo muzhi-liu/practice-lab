@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Edit · Practice Lab{% endblock %}
+{% block content %}
+<h1>Edit — {{ ref.title }}</h1>
+{% if saved %}<p class="ok">Saved. Attempts and history are untouched.</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" action="/edit/{{ ref.root }}/{{ ref.dir }}" class="addform"
+      data-single-submit>
+  <fieldset>
+    <legend>Metadata</legend>
+    <div class="row">
+      <label for="title">Title <input id="title" name="title" value="{{ meta.title }}"></label>
+      <label for="topics">Topics <span class="muted">(comma-separated)</span>
+        <input id="topics" name="topics" value="{{ meta.topics | join(', ') }}"></label>
+      <label for="difficulty">Difficulty
+        <select id="difficulty" name="difficulty">{% for d in [1,2,3,4,5] %}<option {% if meta.difficulty == d %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+      <label for="estimated_minutes">Estimated minutes
+        <input id="estimated_minutes" type="number" name="estimated_minutes"
+               value="{{ meta.estimated_minutes }}" min="1" max="600"></label>
+      <label for="source">Source <input id="source" name="source" value="{{ meta.source }}"></label>
+      <label class="check"><input type="checkbox" name="archived"
+        {% if meta.archived %}checked{% endif %}> Archived
+        <span class="muted">(out of queues; kept in search and history)</span></label>
+    </div>
+  </fieldset>
+  <fieldset>
+    <legend>Canonical prompt (prompt.md)</legend>
+    <label for="prompt_text">Problem statement — used verbatim in every new attempt
+      <textarea id="prompt_text" name="prompt_text" rows="8">{{ prompt_text }}</textarea></label>
+  </fieldset>
+  <div class="actions">
+    <button class="btn-accent" type="submit">Save changes</button>
+    <a class="btn-plain" href="/practice/{{ ref.root }}/{{ ref.dir }}">Back to history</a>
+  </div>
+</form>
+
+<div class="panel">
+  <h2>Deeper content lives in files</h2>
+  <p class="muted">Hints, official solutions, tests, and review questions are
+  ordinary files — edit them in your editor:</p>
+  <ul class="mono">
+    <li>{{ ref.path }}\{{ ref.languages[0] if ref.languages else 'python' }}.qmd
+        <button class="btn-sm" data-copy="{{ ref.path }}\{{ ref.languages[0] if ref.languages else 'python' }}.qmd">Copy</button>
+        <span class="muted">(hints, solution callout, review questions)</span></li>
+    <li>{{ ref.path }}\solutions\ <button class="btn-sm" data-copy="{{ ref.path }}\solutions">Copy</button></li>
+    <li>{{ ref.path }}\tests\ <button class="btn-sm" data-copy="{{ ref.path }}\tests">Copy</button></li>
+  </ul>
+</div>
+{% endblock %}

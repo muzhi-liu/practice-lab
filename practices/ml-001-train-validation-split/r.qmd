@@ -9,6 +9,9 @@ execute:
 
 ## Problem statement
 
+<a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a>
+<span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span>
+
 Generate a synthetic imbalanced binary-classification dataset (n = 1500,
 about 15% positive, 4 informative + 6 noise features, plus one
 high-cardinality categorical that is pure noise), all in-script with a

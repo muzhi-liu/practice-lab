@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Review · Practice Lab{% endblock %}
+{% block content %}
+<h1>Review queue</h1>
+
+{% if pick and pick.action == "continue" %}
+<form method="post" action="/practice-now" class="inline">
+  <button class="btn-accent btn-big" type="submit">Continue: {{ pick.ref.title }}</button>
+</form>
+{% elif groups.overdue or groups.due_today %}
+<form method="post" action="/practice-now" class="inline">
+  <button class="btn-accent btn-big" type="submit">Start next due</button>
+</form>
+{% else %}
+<p class="ok">Nothing overdue or due today.</p>
+{% endif %}
+
+{% macro item(r, show_due=True) %}
+<li class="review-item">
+  <strong>{{ r.title }}</strong>
+  <span class="muted">{{ r.id }} · {{ r.topics | join(", ") }}</span>
+  {% if show_due and r.next_review %}<span class="due-date">due {{ r.next_review }}</span>{% endif %}
+  {% if r.last_mistake %}<br><span class="mistake">Last mistake: {{ r.last_mistake }}</span>{% endif %}
+  <span class="review-actions">
+    <form method="post" action="/start/{{ r.root }}/{{ r.dir }}" class="inline">
+      <input type="hidden" name="language" value="{{ config.default_language if config.default_language in r.languages else (r.languages[0] if r.languages else 'python') }}">
+      <button class="btn-sm btn-accent" type="submit">Start review</button>
+    </form>
+    <a class="btn-sm" href="/practice/{{ r.root }}/{{ r.dir }}">History</a>
+    <form method="post" action="/snooze/{{ r.root }}/{{ r.dir }}" class="inline">
+      <button class="btn-sm" type="submit" title="Push to tomorrow without counting a review">Snooze 1 day</button>
+    </form>
+    <form method="post" action="/archive/{{ r.root }}/{{ r.dir }}" class="inline"
+          data-confirm="Archive '{{ r.title }}'? It leaves the queues but stays in search and history.">
+      <input type="hidden" name="back" value="/review">
+      <button class="btn-sm" type="submit">Archive</button>
+    </form>
+  </span>
+</li>
+{% endmacro %}
+
+<div class="panels">
+  <section class="panel">
+    <h2>Overdue <span class="badge-due">{{ groups.overdue | length }}</span></h2>
+    <ul class="review-list">{% for r in groups.overdue %}{{ item(r) }}{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Due today</h2>
+    <ul class="review-list">{% for r in groups.due_today %}{{ item(r) }}{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Due this week</h2>
+    <ul class="review-list">{% for r in groups.due_week %}{{ item(r) }}{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Recently rated Again/Hard</h2>
+    <ul class="review-list">{% for r in groups.recently_hard %}{{ item(r, show_due=False) }}{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel">
+    <h2>Never attempted</h2>
+    <ul class="review-list">{% for r in groups.never %}{{ item(r, show_due=False) }}{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<p class="muted"><strong>Snooze vs complete:</strong> snoozing only moves
+<code>next_review</code> to tomorrow — no history entry, no interval change,
+no status change. Completing a review (the Finish form) records the session
+and grows the interval. Archived practices leave these queues entirely but
+remain in search and history.</p>
+{% endblock %}

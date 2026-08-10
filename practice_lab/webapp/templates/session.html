@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Session · Practice Lab{% endblock %}
+{% block content %}
+<h1>{{ ref.title }}</h1>
+<p class="muted">Attempt {{ attempt.attempt_id }} · {{ attempt.language }} ·
+   started {{ attempt.started_at }}</p>
+
+<div class="tiles">
+  <div class="tile"><div class="num" id="elapsed"
+       data-started="{{ attempt.started_at }}">{{ elapsed_minutes }}m</div>
+    <div class="label">elapsed (server: {{ elapsed_minutes }} min)</div></div>
+  <div class="tile"><div class="num">{{ ref.attempt_count }}</div>
+    <div class="label">attempts so far</div></div>
+</div>
+
+{% if launched == 1 %}
+  <p class="ok">Opened in your editor ({{ config.editor_command }}) at the
+  first TODO. This page stays available — come back to finish or reopen.</p>
+{% elif launched == 0 %}
+  <div class="panel warn">
+    <h2>Editor did not open</h2>
+    <p>The command <span class="mono">{{ config.editor_command }}</span> is not
+    available. Open the attempt yourself:</p>
+    <p class="mono">{{ work_file }}</p>
+    <p>
+      <button class="btn-sm" data-copy="{{ work_file }}">Copy path</button>
+      <button class="btn-sm" data-copy="{{ command_str }}">Copy command</button>
+      <button class="btn-sm" data-copy="{{ ref.path }}">Copy folder</button>
+    </p>
+  </div>
+{% endif %}
+
+<p>
+  <form method="post" class="inline"
+        action="/reopen/{{ ref.root }}/{{ ref.dir }}/{{ attempt_dir }}">
+    <button class="btn-accent" type="submit">
+      {{ "Continue in editor" if editor_ok else "Retry editor launch" }}</button>
+  </form>
+  <a class="btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ attempt_dir }}">Finish session…</a>
+  <button class="btn-sm" data-copy="{{ work_file }}">Copy attempt path</button>
+</p>
+
+<div class="panel">
+  <h2>Prompt and hints</h2>
+  <p>The attempt file contains the full question. The canonical page with
+  collapsed hints and the official solution:
+  <span class="mono">{{ ref.path }}\{{ attempt.language }}.qmd</span>
+  <button class="btn-sm" data-copy="{{ ref.path }}\{{ attempt.language }}.qmd">Copy path</button></p>
+</div>
+
+<details class="danger-zone">
+  <summary>Abandon this session</summary>
+  <form method="post" class="addform"
+        action="/abandon/{{ ref.root }}/{{ ref.dir }}/{{ attempt_dir }}"
+        data-confirm="Abandon this attempt? The files are kept, but no review is recorded.">
+    <label for="reason">Why are you stopping? (optional)
+      <input id="reason" name="reason" maxlength="200"></label>
+    <button type="submit">Abandon session (files are kept)</button>
+  </form>
+</details>
+
+<p><a class="btn-plain" href="/practice/{{ ref.root }}/{{ ref.dir }}">View practice history</a>
+   · <a class="btn-plain" href="/">Back to dashboard</a></p>
+{% endblock %}

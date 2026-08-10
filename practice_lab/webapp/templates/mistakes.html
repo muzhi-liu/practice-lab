@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Mistakes · Practice Lab{% endblock %}
+{% block content %}
+<h1>Mistakes and lessons</h1>
+<p class="muted">{{ rows | length }} of {{ total }} completed attempts shown.</p>
+
+<div class="panels">
+  <section class="panel"><h2>Most frequent mistakes</h2>
+    <ul>{% for c, n in cat_counts %}<li><a href="/mistakes?category={{ c }}">{{ c }}</a> <span class="muted">×{{ n }}</span></li>{% else %}<li class="muted">None recorded yet.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel"><h2>Lowest-confidence topics</h2>
+    <ul>{% for t, n in low_conf_topics %}<li>{{ t }} <span class="muted">×{{ n }}</span></li>{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+  <section class="panel"><h2>Hint-heavy practices</h2>
+    <ul>{% for t, n in hint_heavy %}<li>{{ t }} <span class="muted">{{ n }} hint(s)</span></li>{% else %}<li class="muted">None.</li>{% endfor %}</ul>
+  </section>
+</div>
+
+<form class="filters" method="get" action="/mistakes">
+  <input type="search" name="q" placeholder="Search mistakes, lessons, notes…" value="{{ filters.q }}" id="search-box">
+  <select name="category" aria-label="Mistake category"><option value="">mistake type</option>
+    {% for m in mistake_categories %}<option {% if filters.category == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
+  </select>
+  <select name="topic" aria-label="Topic"><option value="">topic</option>
+    {% for t in topics %}<option {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
+  </select>
+  <select name="language" aria-label="Language"><option value="">language</option>
+    <option {% if filters.language == "python" %}selected{% endif %}>python</option>
+    <option {% if filters.language == "r" %}selected{% endif %}>r</option>
+  </select>
+  <select name="rating" aria-label="Rating"><option value="">rating</option>
+    {% for r in ["again","hard","good","easy"] %}<option {% if filters.rating == r %}selected{% endif %}>{{ r }}</option>{% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+  <a class="btn-plain" href="/mistakes">Reset</a>
+</form>
+
+{% for row in rows %}
+<article class="panel attempt">
+  <header>
+    {{ row.completed_at }} ·
+    <a href="/practice/{{ row.practice.root }}/{{ row.practice.dir }}"><strong>{{ row.practice.title }}</strong></a>
+    · {{ row.language }} · rating <span class="tag">{{ row.rating }}</span>
+    · {{ row.solved_independently }} · confidence {{ row.confidence }}/5
+    · {{ row.time_spent_minutes }} min
+  </header>
+  {% if row.mistake_categories %}
+  <p class="tags">{% for c in row.mistake_categories %}<span class="tag tag-warn">{{ c }}</span>{% endfor %}</p>
+  {% endif %}
+  {% if row.mistake %}<p><strong>Mistake:</strong> {{ row.mistake }}</p>{% endif %}
+  {% if row.lesson %}<p><strong>Lesson:</strong> {{ row.lesson }}</p>{% endif %}
+  {% if row.notes %}<p class="muted">{{ row.notes }}</p>{% endif %}
+  <form method="post" action="/start/{{ row.practice.root }}/{{ row.practice.dir }}" class="inline">
+    <input type="hidden" name="language" value="{{ row.language }}">
+    <button class="btn-sm btn-accent" type="submit">Re-practice</button>
+  </form>
+</article>
+{% else %}
+<p class="muted">No completed attempts match. Finish a session and its
+mistakes and lessons will appear here.</p>
+{% endfor %}
+{% endblock %}

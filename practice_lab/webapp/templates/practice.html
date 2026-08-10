@@ -19,10 +19,11 @@
     <button class="btn-accent" type="submit">{{ "Re-practice" if ref.attempt_count else "Start" }}</button>
   </form>
   {% else %}
+    <a class="btn-accent" href="/session/{{ ref.root }}/{{ ref.dir }}/{{ ref.open_attempt.attempt_dir }}">Open session</a>
     <a class="btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ ref.open_attempt.attempt_dir }}">Finish open session</a>
   {% endif %}
+  <a class="btn-sm" href="/edit/{{ ref.root }}/{{ ref.dir }}">Edit metadata / prompt</a>
   <button class="btn-plain" data-copy="{{ ref.path }}">Copy folder path</button>
-  <span class="muted">Prompt &amp; notes: open <span class="mono">{{ ref.path }}</span> in your editor.</span>
 </p>
 
 {% if improvement %}
@@ -49,8 +50,12 @@
       · {{ a.solved_independently }}
       {% if a.hints_used %} · {{ a.hints_used }} hint(s){% endif %}
       {% if a.solution_opened %} · <span class="tag tag-warn">solution opened</span>{% endif %}
+    {% elif a.abandoned_at %}
+      · <span class="tag tag-warn">abandoned {{ a.abandoned_at }}</span>
+      {% if a.abandon_reason %} · {{ a.abandon_reason }}{% endif %}
     {% else %}
       · <em>in progress</em>
+      <a class="btn-sm" href="/session/{{ ref.root }}/{{ ref.dir }}/{{ a.attempt_dir }}">Session</a>
       <a class="btn-sm btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ a.attempt_dir }}">Finish</a>
     {% endif %}
   </header>

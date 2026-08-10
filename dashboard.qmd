@@ -1,7 +1,13 @@
 ---
-title: "Dashboard"
+title: "Demo Dashboard"
 toc: false
 ---
+
+::: {.callout-important appearance="simple" icon=false}
+This is a read-only demonstration using synthetic practices and fabricated
+progress. The local application additionally supports question entry, editor
+launching, live attempts, mistake recording, and review scheduling.
+:::
 
 A snapshot of the whole lab, generated from each practice's `metadata.yml` and
 the progress tracker (`progress/progress.yml`) by `tools/build_dashboard.py`.

@@ -29,9 +29,9 @@ website:
       - href: index.qmd
         text: Home
       - href: dashboard.qmd
-        text: Dashboard
+        text: Demo Dashboard
       - href: review-queue.qmd
-        text: Review Queue
+        text: Demo Review Queue
       - href: guide.qmd
         text: How to Use
     right:
@@ -51,7 +51,7 @@ website:
         contents:
           - auto: "practices/*/*.qmd"
   page-footer:
-    left: "Practice Lab — built by Muzhi Liu with [Quarto](https://quarto.org) and [Claude Code](https://claude.com/claude-code)."
+    left: "Practice Lab — local-first practice for R and Python. By [Muzhi Liu](https://muzhi-liu.com)."
     right: "[Source](https://github.com/muzhi-liu/practice-lab)"
 
 format:

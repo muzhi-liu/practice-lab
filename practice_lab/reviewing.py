@@ -62,6 +62,24 @@ def record_review(root: ContentRoot, practice_id: str, rating: str,
     return entry
 
 
+def snooze(root: ContentRoot, practice_id: str,
+           today: dt.date | None = None) -> dict:
+    """Push a due practice to tomorrow WITHOUT counting a review.
+
+    Unlike `record_review`, snoozing changes only next_review: no history
+    entry, no interval growth, no status change. Use it for "not today",
+    not for "done".
+    """
+    today = today or dt.date.today()
+    progress = load_progress(root)
+    entry = progress["practices"].setdefault(
+        practice_id, {"status": "new", "interval_days": 0, "last_reviewed": None,
+                      "next_review": None, "history": []})
+    entry["next_review"] = (today + dt.timedelta(days=1)).isoformat()
+    save_progress(root, progress)
+    return entry
+
+
 def due_entries(root: ContentRoot, today: dt.date | None = None) -> list[dict]:
     """Entries whose next_review is today or earlier."""
     today_iso = (today or dt.date.today()).isoformat()

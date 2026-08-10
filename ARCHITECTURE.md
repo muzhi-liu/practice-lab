@@ -43,8 +43,9 @@ review date that resulted.
 | `reviewing.py` | the four-rating interval arithmetic + progress file IO |
 | `catalog.py` | practice refs across roots, filtering, dashboard aggregates |
 | `editor.py` | VS Code argv construction (`--reuse-window --goto`), launch, fallback |
-| `cli.py` | `practice-lab start/config/check`; port reuse via `.practice-lab.port` |
-| `webapp/` | routes `/`, `/add`, `/start`, `/practice`, `/finish`, `/random`, `/api/ping` |
+| `cli.py` | `practice-lab start/config/check/doctor/migrate`; port reuse via `.practice-lab.port` |
+| `doctor.py` | informational environment checks (editor, Python, Quarto, R) |
+| `webapp/` | routes `/` (with Practice Now), `/setup`, `/settings`, `/add`, `/start` (POST-only), `/session`, `/reopen`, `/abandon`, `/finish`, `/finished`, `/review`, `/snooze`, `/archive`, `/mistakes`, `/edit`, `/practice`, `/random`, `/api/ping` |
 
 ## Public/private separation (the invariant)
 
@@ -67,3 +68,20 @@ config file or your private folder at all.
 - **Fresh-attempt folders instead of editing in place**: history is the
   product. Preserving every attempt is what makes improvement visible.
 - **Same service layer for CLI and web**: two front doors, one set of rules.
+
+## Final-revision notes
+
+- **Attempts are self-contained**: `attempts.build_attempt_document` embeds
+  the canonical prompt (`prompt.md`, falling back to the practice page's
+  `## Problem statement` for older practices), inline images, attachment
+  links, and starter code (`starter.py`/`starter.R`). The official solution
+  is never copied in.
+- **Write safety**: attempt creation is POST-only with Post/Redirect/Get;
+  the Add form carries an idempotency token; starting a practice with an
+  open attempt redirects to that session instead of creating another.
+- **Computed status** (see catalog.derive_status docstring) replaces manual
+  status upkeep; `status_override` and `archived` in metadata.yml remain
+  available and backward compatible.
+- **Setup**: `.practice-lab.local.toml` is written by the `/setup` wizard
+  and `/settings` page via `config.write_config` (atomic, validated);
+  manual editing remains a documented alternative.

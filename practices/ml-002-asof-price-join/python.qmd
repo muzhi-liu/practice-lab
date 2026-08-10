@@ -9,6 +9,9 @@ execute:
 
 ## Problem statement
 
+<a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a>
+<span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span>
+
 A retailer records every order in an `orders` table (`order_id`, `product_id`,
 `order_datetime`) and keeps prices in a `price_history` table (`product_id`,
 `price`, `effective_from`) with one row per price change. Reconstruct the price

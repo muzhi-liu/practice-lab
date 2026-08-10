@@ -9,10 +9,13 @@
 <body>
   <header class="topbar">
     <a class="brand" href="/">Practice&nbsp;Lab</a>
-    <nav>
+    <nav aria-label="Main">
       <a href="/">Dashboard</a>
-      <a href="/add" class="btn-accent">+ Add question</a>
+      <a href="/review">Review</a>
+      <a href="/mistakes">Mistakes</a>
+      {% if not needs_setup %}<a href="/add" class="btn-accent" id="nav-add">+ Add question</a>{% endif %}
       <a href="/random">Random</a>
+      <a href="/settings">Settings</a>
     </nav>
     <span class="roots">
       {% for root in config.roots %}<span class="pill pill-{{ root.key }}">{{ root.label }}</span>{% endfor %}
@@ -22,7 +25,8 @@
     {% block content %}{% endblock %}
   </main>
   <footer>
-    <p>Local only (127.0.0.1) · plain files on your disk · nothing leaves this machine.</p>
+    <p>Local only (127.0.0.1) · plain files on your disk · nothing leaves this machine.
+       Shortcuts: <kbd>/</kbd> search · <kbd>n</kbd> add · <kbd>p</kbd> practice now.</p>
   </footer>
   <script src="/static/app.js"></script>
 </body>

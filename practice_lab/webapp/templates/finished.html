@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Recorded · Practice Lab{% endblock %}
+{% block content %}
+<h1>Session recorded</h1>
+<script>try { localStorage.removeItem("cpl-finish-{{ ref.id }}-{{ attempt_dir }}"); } catch (e) {}</script>
+
+<div class="tiles">
+  <div class="tile"><div class="num">{{ attempt.rating }}</div><div class="label">result</div></div>
+  <div class="tile"><div class="num">{{ attempt.time_spent_minutes }}m</div><div class="label">time spent</div></div>
+  <div class="tile"><div class="num">{{ attempt.confidence }}/5</div><div class="label">confidence</div></div>
+  <div class="tile"><div class="num">{{ attempt.next_review }}</div><div class="label">next review</div></div>
+</div>
+
+{% if attempt.lesson %}
+<div class="panel"><h2>Lesson you recorded</h2><p>{{ attempt.lesson }}</p></div>
+{% endif %}
+{% if attempt.mistake %}
+<div class="panel"><h2>Mistake you recorded</h2><p>{{ attempt.mistake }}</p></div>
+{% endif %}
+
+<p>
+  {% if next_due %}
+  <form method="post" action="/practice-now" class="inline">
+    <button class="btn-accent" type="submit">Start next due review: {{ next_due.title }}</button>
+  </form>
+  {% endif %}
+  <a class="btn-plain" href="/practice/{{ ref.root }}/{{ ref.dir }}">View attempt history</a>
+  · <a class="btn-plain" href="/">Return to dashboard</a>
+</p>
+{% endblock %}

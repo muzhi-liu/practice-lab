@@ -15,9 +15,10 @@ the public website.
 
 ## Your content vs the public repo
 
-- Your real practices live in the folder you set as
-  `[content].private_root` in `.practice-lab.local.toml` — normally
-  **outside** this repository.
+- Your real practices live in the folder you choose in the browser setup
+  wizard (stored as `[content].private_root` in `.practice-lab.local.toml`)
+  — normally **outside** this repository. Changing it later never moves or
+  deletes content.
 - `.practice-lab.local.toml` is gitignored: your path never gets committed.
 - `attempts/` folders are gitignored even inside the repo, so demo-root
   experiments cannot be pushed by accident.

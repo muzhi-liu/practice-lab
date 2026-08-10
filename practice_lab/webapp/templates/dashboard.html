@@ -1,6 +1,26 @@
 {% extends "base.html" %}
 {% block content %}
 
+<section class="hero-action">
+  {% if pick %}
+  <form method="post" action="/practice-now" class="inline" id="practice-now-form">
+    <button class="btn-accent btn-big" type="submit" id="practice-now">
+      {% if pick.action == "continue" %}Continue: {{ pick.ref.title }}
+      {% else %}Practice now: {{ pick.ref.title }}{% endif %}
+    </button>
+  </form>
+  <span class="muted">
+    {% if pick.action == "continue" %}You have an unfinished attempt.
+    {% elif pick.ref.next_review %}Most overdue review.
+    {% elif pick.ref.attempt_count == 0 %}Never attempted (easiest first).
+    {% else %}Lowest-confidence practice.{% endif %}
+    <a href="/review">Review queue</a> · <a href="/random">Random</a>
+  </span>
+  {% else %}
+  <a class="btn-accent btn-big" href="/add">Add your first question</a>
+  {% endif %}
+</section>
+
 <section class="tiles">
   <div class="tile"><div class="num">{{ stats.due | length }}</div><div class="label">due today</div></div>
   <div class="tile"><div class="num">{{ stats.in_progress | length }}</div><div class="label">in progress</div></div>
@@ -10,12 +30,13 @@
 
 <div class="panels">
   <section class="panel">
-    <h2>Due today</h2>
+    <h2>Due <span class="badge-due">{{ stats.due | length }}</span></h2>
     {% if stats.due %}<ul>
-      {% for r in stats.due %}
-      <li><a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.id }} · {{ r.title }}</a>
+      {% for r in stats.due[:6] %}
+      <li><a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.title }}</a>
           <span class="due-date">due {{ r.next_review }}</span></li>
       {% endfor %}</ul>
+      <p><a href="/review">Open the review queue →</a></p>
     {% else %}<p class="ok">Nothing due - all caught up.</p>{% endif %}
   </section>
 
@@ -23,10 +44,33 @@
     <h2>In progress</h2>
     {% if stats.in_progress %}<ul>
       {% for r in stats.in_progress %}
-      <li><a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.title }}</a>
-          <a class="btn-sm" href="/finish/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}">Finish session</a></li>
+      <li><a href="/session/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}">{{ r.title }}</a>
+          <span class="review-actions">
+          <form method="post" action="/reopen/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}" class="inline">
+            <button class="btn-sm" type="submit">Continue in editor</button></form>
+          <a class="btn-sm btn-accent" href="/finish/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}">Finish</a>
+          </span></li>
       {% endfor %}</ul>
-    {% else %}<p class="muted">No open attempt. Pick something below.</p>{% endif %}
+    {% else %}<p class="muted">No open attempt.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Inbox <span class="muted">({{ stats.inbox | length }} uncategorized)</span></h2>
+    {% if stats.inbox %}<ul>
+      {% for r in stats.inbox[:6] %}
+      <li><a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.title }}</a>
+          <a class="btn-sm" href="/edit/{{ r.root }}/{{ r.dir }}">Categorize</a></li>
+      {% endfor %}</ul>
+      <p><a href="/?due=inbox">Show all inbox items →</a></p>
+    {% else %}<p class="muted">Inbox empty. Quick-added questions land here.</p>{% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Recurring mistakes</h2>
+    <ul>{% for cat, n in stats.mistake_counts %}
+      <li><a href="/mistakes?category={{ cat }}">{{ cat }}</a> <span class="muted">×{{ n }}</span></li>
+    {% else %}<li class="muted">No recorded mistakes yet.</li>{% endfor %}</ul>
+    <p><a href="/mistakes">Mistakes and lessons →</a></p>
   </section>
 
   <section class="panel">
@@ -38,13 +82,6 @@
   </section>
 
   <section class="panel">
-    <h2>Recurring mistakes</h2>
-    <ul>{% for cat, n in stats.mistake_counts %}
-      <li><a href="/?mistake={{ cat }}">{{ cat }}</a> <span class="muted">x{{ n }}</span></li>
-    {% else %}<li class="muted">No recorded mistakes yet.</li>{% endfor %}</ul>
-  </section>
-
-  <section class="panel">
     <h2>Recently practiced</h2>
     <ul>{% for r in stats.recent %}
       <li>{{ r.last_reviewed }} · <a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.title }}</a></li>
@@ -52,31 +89,33 @@
   </section>
 </div>
 
-<h2>All practices <span class="muted">({{ refs | length }} of {{ all_count }})</span></h2>
+<h2>All practices <span class="muted">({{ refs | length }} of {{ all_count }}{% if stats.archived_count %} · {{ stats.archived_count }} archived{% endif %})</span></h2>
 
 <form class="filters" method="get" action="/">
-  <input type="search" name="q" placeholder="Search title, id, topic, mistake…" value="{{ filters.q }}">
-  <select name="topic"><option value="">topic</option>
+  <input type="search" name="q" id="search-box" value="{{ filters.q }}"
+         placeholder="Search titles, prompts, mistakes, lessons…" aria-label="Search">
+  <select name="topic" aria-label="Topic"><option value="">topic</option>
     {% for t in stats.topics %}<option {% if filters.topic == t %}selected{% endif %}>{{ t }}</option>{% endfor %}
   </select>
-  <select name="language"><option value="">language</option>
+  <select name="language" aria-label="Language"><option value="">language</option>
     {% for l in stats.languages %}<option {% if filters.language == l %}selected{% endif %}>{{ l }}</option>{% endfor %}
   </select>
-  <select name="difficulty"><option value="">difficulty</option>
+  <select name="difficulty" aria-label="Difficulty"><option value="">difficulty</option>
     {% for d in [1,2,3,4,5] %}<option {% if filters.difficulty == d|string %}selected{% endif %}>{{ d }}</option>{% endfor %}
   </select>
-  <select name="status"><option value="">status</option>
+  <select name="status" aria-label="Status"><option value="">status</option>
     {% for s in stats.statuses %}<option {% if filters.status == s %}selected{% endif %}>{{ s }}</option>{% endfor %}
   </select>
-  <select name="confidence"><option value="">confidence</option>
+  <select name="confidence" aria-label="Confidence"><option value="">confidence</option>
     {% for c in [1,2,3,4,5] %}<option {% if filters.confidence == c|string %}selected{% endif %}>{{ c }}</option>{% endfor %}
   </select>
-  <select name="mistake"><option value="">mistake type</option>
+  <select name="mistake" aria-label="Mistake category"><option value="">mistake type</option>
     {% for m in mistake_categories %}<option {% if filters.mistake == m %}selected{% endif %}>{{ m }}</option>{% endfor %}
   </select>
-  <select name="due"><option value="">any due state</option>
+  <select name="due" aria-label="Due state"><option value="">any due state</option>
     <option value="due" {% if filters.due == "due" %}selected{% endif %}>due now</option>
     <option value="never" {% if filters.due == "never" %}selected{% endif %}>never attempted</option>
+    <option value="inbox" {% if filters.due == "inbox" %}selected{% endif %}>inbox</option>
   </select>
   <button type="submit">Filter</button>
   <a class="btn-plain" href="/">Reset</a>
@@ -84,13 +123,15 @@
 
 <section class="cards">
   {% for r in refs %}
-  <article class="card {% if r.next_review and r.next_review <= today %}card-due{% endif %}">
+  <article class="card {% if r.next_review and r.next_review <= today and not r.archived %}card-due{% endif %}">
     <header>
       <h3><a href="/practice/{{ r.root }}/{{ r.dir }}">{{ r.title }}</a></h3>
       <span class="pill pill-{{ r.root }}">{{ r.root }}</span>
     </header>
     <p class="tags">
-      {% for t in r.topics %}<span class="tag">{{ t }}</span>{% endfor %}
+      {% if r.inbox %}<span class="tag tag-inbox">inbox</span>{% endif %}
+      {% if r.archived %}<span class="tag">archived</span>{% endif %}
+      {% for t in r.topics %}{% if t != "inbox" %}<span class="tag">{{ t }}</span>{% endif %}{% endfor %}
       {% for l in r.languages %}<span class="tag tag-lang">{{ l }}</span>{% endfor %}
       <span class="tag">difficulty {{ r.difficulty }}</span>
       <span class="tag tag-{{ r.status }}">{{ r.status }}</span>
@@ -98,26 +139,29 @@
     <dl>
       <div><dt>attempts</dt><dd>{{ r.attempt_count }}</dd></div>
       <div><dt>last practiced</dt><dd>{{ r.last_reviewed or "never" }}</dd></div>
-      <div><dt>next review</dt><dd>{{ r.next_review or "-" }}</dd></div>
+      <div><dt>next review</dt><dd>{% if r.next_review and r.next_review <= today %}<strong>DUE</strong> {% endif %}{{ r.next_review or "-" }}</dd></div>
       <div><dt>confidence</dt><dd>{{ r.confidence or "-" }}/5</dd></div>
     </dl>
     {% if r.last_mistake %}<p class="mistake">Last mistake: {{ r.last_mistake }}</p>{% endif %}
     <footer>
       {% if r.open_attempt %}
-        <a class="btn-sm btn-accent" href="/finish/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}">Finish session</a>
+        <form method="post" action="/reopen/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}" class="inline">
+          <button class="btn-sm" type="submit">Continue in editor</button></form>
+        <a class="btn-sm btn-accent" href="/finish/{{ r.root }}/{{ r.dir }}/{{ r.open_attempt.attempt_dir }}">Finish</a>
       {% else %}
         <form method="post" action="/start/{{ r.root }}/{{ r.dir }}" class="inline">
           {% if r.languages | length > 1 %}
-            <select name="language">{% for l in r.languages %}{% if l in ["python","r"] %}<option>{{ l }}</option>{% endif %}{% endfor %}</select>
+            <select name="language" aria-label="Attempt language">{% for l in r.languages %}{% if l in ["python","r"] %}<option {% if l == config.default_language %}selected{% endif %}>{{ l }}</option>{% endif %}{% endfor %}</select>
           {% else %}<input type="hidden" name="language" value="{{ r.languages[0] if r.languages else 'python' }}">{% endif %}
           <button class="btn-sm btn-accent" type="submit">{{ "Re-practice" if r.attempt_count else "Start" }}</button>
         </form>
       {% endif %}
       <a class="btn-sm" href="/practice/{{ r.root }}/{{ r.dir }}">History</a>
+      <a class="btn-sm" href="/edit/{{ r.root }}/{{ r.dir }}">Edit</a>
     </footer>
   </article>
   {% else %}
-  <p class="muted">No practices match. <a href="/add">Add your first question</a>.</p>
+  <p class="muted">No practices match. <a href="/add">Add a question</a>.</p>
   {% endfor %}
 </section>
 {% endblock %}

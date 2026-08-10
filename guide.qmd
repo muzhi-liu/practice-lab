@@ -70,8 +70,8 @@ python tools/new_practice.py --title "Train-validation-test split" `
 
 The generator assigns the next sequential id, creates the folder from the
 templates, validates the metadata, rebuilds the dashboard data, and prints
-exactly which files to edit next. Add the new pages to the `sidebar:` section
-of `_quarto.yml` when you want them in the site navigation.
+exactly which files to edit next. New practices appear in the site navigation automatically - no
+configuration files to edit.
 
 Write the official solution as a plain script in the practice's `solutions/`
 folder and give it a test in `tests/` — the check suite then proves forever

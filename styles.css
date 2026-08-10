@@ -101,3 +101,16 @@ table.cpl-table td { vertical-align: top; }
 /* Due badge in review queue */
 .cpl-due { color: #b91c1c; font-weight: 700; }
 .cpl-ok  { color: #15803d; }
+
+/* Demo-data notice + workflow panels (final revision) */
+.cpl-demo-note { background: #fef9c3; border: 1px solid #fde047; border-radius: 6px; padding: 0.5rem 0.8rem; }
+.cpl-hero { text-align: center; margin: 1.2rem 0 2rem; }
+.cpl-hero h1 { font-size: 2rem; margin-bottom: 0.4rem; }
+.cpl-hero .buttons { display: flex; gap: 0.6rem; justify-content: center; flex-wrap: wrap; margin-top: 1rem; }
+.cpl-hero .buttons a { background: var(--cpl-accent); color: #fff; padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; }
+.cpl-hero .buttons a.secondary { background: #fff; color: var(--cpl-accent); border: 1px solid var(--cpl-accent); }
+.cpl-workflow { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.8rem; margin: 1.2rem 0 1.6rem; }
+.cpl-stage { border: 1px solid #e2e8f0; border-top: 4px solid var(--cpl-accent); border-radius: 8px; padding: 0.8rem 1rem; background: #fff; }
+.cpl-stage .stage-n { color: var(--cpl-tag-neutral); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.cpl-stage h3 { margin: 0.2rem 0 0.4rem; }
+.cpl-codespaces { display: inline-block; background: #1e293b; color: #fff !important; padding: 0.35rem 0.8rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.9rem; }

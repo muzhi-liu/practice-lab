@@ -109,6 +109,57 @@ def cmd_start(config: Config, open_browser: bool = True) -> int:
     return 0
 
 
+def cmd_doctor(config: Config) -> int:
+    """Beginner-readable environment health report."""
+    from .doctor import run_checks
+    print("Practice Lab environment check")
+    print("=" * 40)
+    for c in run_checks(config.editor_command):
+        mark = "OK     " if c.ok else "MISSING"
+        print(f"  {mark} {c.name}: {c.detail}")
+        if not c.ok and c.hint:
+            print(f"          -> {c.hint}")
+    print("=" * 40)
+    print("Nothing above is blocking: Python practices need only Python; "
+          "R and Quarto add R practices and site rendering.")
+    return 0
+
+
+def cmd_migrate(config: Config, apply: bool) -> int:
+    """Optional, idempotent upgrade of old practices: create prompt.md from
+    each practice page's '## Problem statement' section. Never touches
+    attempts, never deletes, backs up nothing because it only ADDS files."""
+    from .attempts import extract_problem_statement
+    roots = [r for r in config.roots]
+    planned = []
+    for root in roots:
+        if not root.practices_dir.exists():
+            continue
+        for meta_path in sorted(root.practices_dir.glob("*/metadata.yml")):
+            directory = meta_path.parent
+            if (directory / "prompt.md").exists():
+                continue
+            text = extract_problem_statement(directory, "python")
+            if text and not text.startswith("*(No stored problem"):
+                planned.append((directory, text))
+    if not planned:
+        print("Nothing to migrate - every practice already has prompt.md "
+              "(or no extractable problem statement).")
+        return 0
+    print(("Will create" if apply else "DRY RUN - would create")
+          + f" prompt.md in {len(planned)} practice(s):")
+    for directory, _ in planned:
+        print(f"  {directory}")
+    if not apply:
+        print("\nRe-run with --apply to write these files. No existing file "
+              "is ever modified or deleted.")
+        return 0
+    for directory, text in planned:
+        (directory / "prompt.md").write_text(text + "\n", encoding="utf-8")
+    print(f"Created {len(planned)} prompt.md file(s).")
+    return 0
+
+
 def cmd_config(config: Config) -> int:
     print("Resolved configuration:")
     for root in config.roots:
@@ -130,6 +181,11 @@ def main(argv: list[str] | None = None) -> int:
                          help="do not open the browser automatically")
     sub.add_parser("config", help="show the resolved configuration")
     sub.add_parser("check", help="validate configuration and exit")
+    sub.add_parser("doctor", help="report editor/Quarto/Python/R availability")
+    p_migrate = sub.add_parser(
+        "migrate", help="optionally add prompt.md to older practices (additive only)")
+    p_migrate.add_argument("--apply", action="store_true",
+                           help="write the files (default is a dry run)")
     args = parser.parse_args(argv)
     _ensure_streams()
 
@@ -143,9 +199,14 @@ def main(argv: list[str] | None = None) -> int:
         return 1
 
     if args.command == "start":
+        _ensure_streams()
         return cmd_start(config, open_browser=not args.no_browser)
     if args.command == "config":
         return cmd_config(config)
+    if args.command == "doctor":
+        return cmd_doctor(config)
+    if args.command == "migrate":
+        return cmd_migrate(config, apply=args.apply)
     if args.command == "check":
         print("Configuration is valid.")
         return cmd_config(config)

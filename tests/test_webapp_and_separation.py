@@ -35,12 +35,14 @@ def test_add_question_without_terminal_then_start_flow(client, config):
         "topics": "statistics", "languages": ["python"], "action": "start",
     }, follow_redirects=False)
     assert resp.status_code == 303
-    start_url = resp.headers["location"]
-    assert start_url.startswith("/start/private/")
+    session_url = resp.headers["location"]
+    # Create-and-start goes straight to the refresh-safe session page (PRG).
+    assert session_url.startswith("/session/private/")
+    assert "launched=0" in session_url  # editor unavailable in tests
 
-    resp = client.get(start_url)
+    resp = client.get(session_url)
     assert resp.status_code == 200
-    # editor unavailable in tests -> fallback UI with path + copy buttons
+    # editor unavailable -> fallback UI with path + copy buttons
     assert "Copy path" in resp.text and "Copy command" in resp.text
 
     refs = catalog.load_all(config)

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Settings · Practice Lab{% endblock %}
+{% block content %}
+<h1>Settings</h1>
+{% if saved %}<p class="ok">Saved.
+  {% if root_changed_from %}<br><strong>Note:</strong> you changed the private
+  folder. Nothing was moved or deleted — your previous practices remain at
+  <span class="mono">{{ root_changed_from }}</span>; copy them into the new
+  folder yourself if you want them here.{% endif %}</p>{% endif %}
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" action="/settings" class="addform" data-single-submit>
+  <fieldset>
+    <legend>Preferences</legend>
+    <label for="private_root">Private practice folder
+      <input id="private_root" name="private_root"
+             value="{{ config.private_root.path if config.private_root else '' }}" required>
+      <span class="muted">Changing this never moves or deletes existing content —
+      the app simply starts reading the new location.</span>
+    </label>
+    <div class="row">
+      <label for="editor_command">Editor command
+        <input id="editor_command" name="editor_command" list="editors"
+               value="{{ config.editor_command }}">
+        <datalist id="editors">
+          {% for e in detected_editors %}<option value="{{ e }}">{% endfor %}
+        </datalist>
+      </label>
+      <label for="default_language">Default language
+        <select id="default_language" name="default_language">
+          <option value="python" {% if config.default_language == "python" %}selected{% endif %}>python</option>
+          <option value="r" {% if config.default_language == "r" %}selected{% endif %}>r</option>
+        </select>
+      </label>
+      <label for="default_minutes">Default estimated minutes
+        <input id="default_minutes" type="number" name="default_minutes"
+               value="{{ config.default_minutes }}" min="1" max="600">
+      </label>
+      <label class="check"><input type="checkbox" name="show_demo"
+             {% if config.show_demo %}checked{% endif %}>
+        Show the demo practices in my catalog</label>
+    </div>
+  </fieldset>
+
+  <div class="panel">
+    <h2>Environment check</h2>
+    <ul class="checks">
+      {% for c in checks %}
+      <li><span class="{{ 'ok' if c.ok else 'warn-text' }}">{{ "OK" if c.ok else "missing" }}</span>
+          <strong>{{ c.name }}</strong> — {{ c.detail }}
+          {% if not c.ok and c.hint %}<br><span class="muted">{{ c.hint }}</span>{% endif %}</li>
+      {% endfor %}
+    </ul>
+    <p class="muted">Same checks from the terminal: <code>practice-lab doctor</code></p>
+  </div>
+
+  <div class="actions">
+    <button class="btn-accent" type="submit">Save settings</button>
+    <a class="btn-plain" href="/">Back to dashboard</a>
+  </div>
+</form>
+{% endblock %}

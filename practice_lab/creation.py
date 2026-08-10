@@ -20,9 +20,33 @@ from .schema import (ALLOWED_DIFFICULTY, ALLOWED_LANGUAGES, dump_yaml,
 TOPIC_PREFIXES = {
     "machine-learning": "ml", "ml": "ml", "statistics": "stat",
     "probability": "stat", "sql": "sql", "algorithms": "algo",
-    "python": "py", "r": "r",
+    "python": "py", "r": "r", "inbox": "q",
 }
 REPO_TEMPLATES = Path(__file__).resolve().parents[1] / "templates"
+
+# Upload guardrails (enforced in save_attachment and the web handler).
+MAX_FILE_BYTES = 20 * 1024 * 1024      # 20 MB per file
+MAX_TOTAL_BYTES = 60 * 1024 * 1024     # 60 MB per submission
+
+
+def derive_title(problem_text: str, attachment_names: list[str],
+                 now: "dt.datetime | None" = None) -> str:
+    """Best-effort title when the capture form leaves it blank.
+
+    1. First meaningful line of the question text (cleaned, truncated).
+    2. Otherwise the first attachment's filename stem.
+    3. Otherwise a dated placeholder.
+    """
+    for line in (problem_text or "").splitlines():
+        cleaned = re.sub(r"^[#>\-\*\d\.\s`]+", "", line).strip()
+        if len(cleaned) >= 8:
+            return (cleaned[:80] + "…") if len(cleaned) > 80 else cleaned
+    for name in attachment_names:
+        stem = Path(name.replace("\\", "/")).stem.replace("-", " ").replace("_", " ").strip()
+        if stem:
+            return stem[:80]
+    stamp = (now or dt.datetime.now()).strftime("%Y-%m-%d %H%M")
+    return f"Untitled practice — {stamp}"
 
 
 class CreationError(Exception):
@@ -58,26 +82,36 @@ def _fill(template_name: str, replacements: dict[str, str]) -> str:
     return text
 
 
-def create_practice(root: ContentRoot, *, title: str, topics: list[str],
+def create_practice(root: ContentRoot, *, title: str = "",
+                    topics: list[str] | None = None,
                     languages: list[str], problem_text: str = "",
+                    attachment_names: list[str] | None = None,
                     difficulty: int = 2, estimated_minutes: int = 60,
                     source: str = "", learning_objectives: str = "",
                     prerequisites: list[str] | None = None,
                     starter_code: str = "", official_solution: str = "",
                     tests_code: str = "", expected_output: str = "",
+                    hint1: str = "", hint2: str = "",
                     review_questions: str = "", prefix: str | None = None,
                     today: dt.date | None = None) -> dict:
     """Create a practice folder from the templates; returns a summary dict.
 
-    Used by tools/new_practice.py (CLI) and the web Add form. Validates
-    everything up front and refuses to leave a half-created practice behind.
+    Capture-first: only the question text OR an attachment is required.
+    Title and topics get derived defaults (topic 'inbox' marks uncategorized
+    questions for the Inbox workflow). Used by the CLI generator and the web
+    capture form alike.
     """
-    title = title.strip()
+    attachment_names = attachment_names or []
+    title = (title or "").strip()
     if not title:
-        raise CreationError("A title is required.")
-    topics = [t.strip() for t in topics if t.strip()]
+        if not problem_text.strip() and not attachment_names:
+            raise CreationError(
+                "Paste the question text or attach at least one file "
+                "(a title alone also works).")
+        title = derive_title(problem_text, attachment_names)
+    topics = [t.strip() for t in (topics or []) if t.strip()]
     if not topics:
-        raise CreationError("At least one topic is required (e.g. statistics).")
+        topics = ["inbox"]
     languages = [l.strip().lower() for l in languages if l.strip()]
     if not languages:
         raise CreationError("Pick at least one language (python and/or r).")
@@ -107,6 +141,20 @@ def create_practice(root: ContentRoot, *, title: str, topics: list[str],
         (directory / "metadata.yml").write_text(meta_text, encoding="utf-8")
         created.append(directory / "metadata.yml")
 
+        # prompt.md is the canonical raw problem statement: the attempt
+        # generator reads it so every attempt is self-contained.
+        if problem_text.strip():
+            (directory / "prompt.md").write_text(
+                problem_text.strip() + "\n", encoding="utf-8")
+            created.append(directory / "prompt.md")
+
+        # Starter code lives in a plain file the attempt generator can read.
+        if starter_code.strip():
+            ext = "py" if "python" in languages else "R"
+            starter_path = directory / f"starter.{ext}"
+            starter_path.write_text(starter_code.rstrip() + "\n", encoding="utf-8")
+            created.append(starter_path)
+
         concepts = _fill("conceptual-practice.qmd", replacements)
         (directory / "concepts.qmd").write_text(concepts, encoding="utf-8")
         created.append(directory / "concepts.qmd")
@@ -120,6 +168,10 @@ def create_practice(root: ContentRoot, *, title: str, topics: list[str],
             page = _inject(page, "## Learning objectives", learning_objectives)
             if starter_code:
                 page = page.replace("# your code", starter_code, 1)
+            if hint1:
+                page = _inject_callout(page, "## Hint 1", hint1)
+            if hint2:
+                page = _inject_callout(page, "## Hint 2", hint2)
             if review_questions:
                 page = _inject(page, "## Review questions", review_questions)
             if expected_output:
@@ -162,6 +214,21 @@ def create_practice(root: ContentRoot, *, title: str, topics: list[str],
             "files": [str(p.relative_to(root.path)) for p in created]}
 
 
+def _inject_callout(page: str, heading: str, content: str) -> str:
+    """Replace the placeholder INSIDE the collapsed callout under `heading`."""
+    idx = page.find(heading)
+    if idx == -1 or not content.strip():
+        return page
+    open_idx = page.find(":::", idx)
+    if open_idx == -1:
+        return page
+    line_end = page.find("\n", open_idx)
+    close_idx = page.find(":::", line_end)
+    if close_idx == -1:
+        return page
+    return page[:line_end + 1] + content.strip() + "\n" + page[close_idx:]
+
+
 def _inject(page: str, heading: str, content: str) -> str:
     """Replace the placeholder paragraph right under `heading` with content."""
     if not content.strip():
@@ -178,6 +245,11 @@ def _inject(page: str, heading: str, content: str) -> str:
 def save_attachment(root: ContentRoot, practice_dir_name: str,
                     filename: str, data: bytes) -> Path:
     """Store an upload under <practice>/data/ with a sanitized name."""
+    if len(data) > MAX_FILE_BYTES:
+        raise CreationError(
+            f"'{filename}' is {len(data) / 1024 / 1024:.1f} MB - the per-file "
+            f"limit is {MAX_FILE_BYTES // (1024 * 1024)} MB. Store very large "
+            "datasets outside the practice and link them from the prompt.")
     practice_dir = ensure_inside(root.path, root.practices_dir / practice_dir_name)
     if not practice_dir.exists():
         raise CreationError(f"No practice folder '{practice_dir_name}' to attach to.")

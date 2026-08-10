@@ -1,81 +1,81 @@
 ---
-title: "Practice Lab"
-subtitle: "A local-first system for practicing R and Python, with structured record keeping"
+title: ""
 toc: false
 ---
 
+```{=html}
+<div class="cpl-hero">
+  <h1>Turn coding questions into repeatable practice.</h1>
+  <p>Capture a problem, open a fresh attempt directly in VS Code, record what
+  went wrong, and revisit it at the right time. Your exercises, code, and
+  progress stay on your own machine.</p>
+  <div class="buttons">
+    <a href="#practice-catalog">Browse demo practices</a>
+    <a class="secondary" href="#how-it-works">See how it works</a>
+    <a class="secondary" href="https://github.com/muzhi-liu/practice-lab/generate">Use the template</a>
+    <a class="secondary" href="https://github.com/muzhi-liu/practice-lab">View source</a>
+  </div>
+</div>
+
+<div class="cpl-workflow" id="how-it-works">
+  <div class="cpl-stage"><span class="stage-n">1 · Capture</span>
+    <h3>Capture</h3>
+    <p>Paste a question or attach a screenshot, PDF, dataset, or starter
+    file. A title and topics are derived automatically; uncategorized
+    questions land in an Inbox for later sorting.</p></div>
+  <div class="cpl-stage"><span class="stage-n">2 · Practice</span>
+    <h3>Practice</h3>
+    <p>Open a fresh, self-contained attempt directly in VS Code — the full
+    problem, attached images, data files, and starter code, with earlier
+    attempts always preserved.</p></div>
+  <div class="cpl-stage"><span class="stage-n">3 · Reflect</span>
+    <h3>Reflect</h3>
+    <p>Record the mistake, the lesson, confidence, and how independently you
+    solved it — a ten-second form with an optional deeper layer.</p></div>
+  <div class="cpl-stage"><span class="stage-n">4 · Review</span>
+    <h3>Review</h3>
+    <p>Return through a transparent review queue (again 1d · hard 3d ·
+    good 7d+ · easy 21d+) and compare attempts over time.</p></div>
+</div>
+```
+
 ::: {.callout-important appearance="simple" icon=false}
-**This site is a demo.** The three practices below are synthetic teaching
-examples with fabricated progress data, published so you can see how the
-system works. Real practicing happens in the **local application** —
-`practice-lab start` — on your own machine, with your own content folder.
+**This site is a read-only demonstration** using synthetic practices and
+fabricated progress. The local application additionally supports question
+entry, editor launching, live attempts, mistake recording, and review
+scheduling.
 :::
-
-::: {.callout-note appearance="simple" icon=false}
-**What this is.** An interface I built for practicing R and Python and
-keeping structured, versioned records of my own exercises: executable
-practice documents, self-testing with collapsed hints and solutions,
-per-session mistake/lesson tracking, spaced review, and a local dashboard —
-organized around [Quarto](https://quarto.org), Git, and a small FastAPI app
-that binds only to 127.0.0.1. No accounts, no database, no cloud service.
-
-**Your data stays yours.** This site is static — it collects nothing. If you
-copy the repository to practice with it, your attempts, practices, and
-review history live only in *your* copy, in a private folder the public
-build cannot read. Nothing is ever transmitted to me.
-
-<a class="btn-accent" style="display:inline-block;background:#1e293b;color:#fff;padding:0.4rem 0.9rem;border-radius:6px;text-decoration:none"
-   href="https://codespaces.new/muzhi-liu/practice-lab">Open in GitHub Codespaces</a>
-<span class="muted">— runs the demo practices in your browser, no local setup.</span>
-:::
-
-## How it works
-
-Every practice you create is a folder with a consistent, self-testing shape:
-
-| Piece | What it does |
-|---|---|
-| `concepts.qmd` | The ideas shared by all languages — definitions, pitfalls, intuition |
-| `python.qmd` / `r.qmd` | The exercise: problem statement, **your attempt cells**, collapsed hints, collapsed solution, explanation, review questions |
-| `data/` | Small local datasets so everything runs offline |
-| `solutions/` | Official solutions as plain scripts, executed by the test suite |
-| `tests/` | pytest / testthat checks that the solutions actually run |
-| `metadata.yml` | Topics, difficulty, status, and spaced-review dates |
-
-Hints and solutions are **collapsed by default**, so a page doubles as a
-self-test when you return to it weeks later. A four-rating review scheduler
-(`again` / `hard` / `good` / `easy`) decides when that return should happen —
-the [Review Queue](review-queue.qmd) documents the exact arithmetic.
 
 ## Use it yourself
 
-This repository is a **template**. To run your own practice log:
+1. **[Use the GitHub template](https://github.com/muzhi-liu/practice-lab/generate)**
+   (or clone the repository).
+2. Run the setup script: `.\scripts\setup.ps1` (Windows) /
+   `bash scripts/setup.sh` (Mac).
+3. Launch **`practice-lab start`** — the dashboard opens in your browser.
+4. Complete the one-minute **browser setup wizard** (private folder, editor,
+   default language — no files to edit).
+5. Click **Add question**, paste a problem, press **Create and start**, and
+   begin practicing.
 
-1. Click **Use this template** on
-   [GitHub](https://github.com/muzhi-liu/practice-lab) (or clone it) — you
-   get a fresh, empty copy under your own account.
-2. Follow the [README](https://github.com/muzhi-liu/practice-lab#readme)
-   setup (one script creates the Python environment and checks Quarto/R).
-3. Create your first practice:
+Prefer to poke around first?
+<a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open in GitHub Codespaces</a>
+— runs the demo practices in your browser with nothing installed. After the
+Codespace starts, open any folder under `practices/` and run the solution or
+tests from the integrated terminal.
 
-   ```powershell
-   python tools/new_practice.py --title "My first practice" `
-     --topics statistics --languages python,r --difficulty 2
-   ```
+## The three layers
 
-4. Work through it in Positron or VS Code, then record the session:
-
-   ```powershell
-   python tools/review.py complete <id> --rating good
-   ```
-
-The **[How to Use](guide.qmd)** page walks through the daily loop; the
-**[Dashboard](dashboard.qmd)** shows your catalog, review load, and
-confidence levels once practices exist.
+| Layer | What it is |
+|---|---|
+| **Public demo** (this site) | Static Quarto pages with four synthetic example practices and fabricated, build-dated progress |
+| **Local application** | `practice-lab start` — a FastAPI dashboard on 127.0.0.1 for daily practice; nothing is uploaded anywhere |
+| **Private content** | Your real practices, attempts, and progress in a folder you choose — outside the repository, unreadable by the public build (enforced by tests) |
 
 ## Practice catalog
 
 ```{=html}
+<div id="practice-catalog"></div>
 <div class="cpl-filters">
   <select id="f-topic"><option value="">All topics</option></select>
   <select id="f-lang"><option value="">All languages</option></select>
@@ -87,5 +87,16 @@ confidence levels once practices exist.
 <script>window.addEventListener('DOMContentLoaded', () => CPL.renderCatalog('assets/data/practices.json'));</script>
 ```
 
-*(Demo examples only — in your own copy this catalog fills with whatever you
-create, and the local dashboard adds attempts, mistakes, and due dates.)*
+The **Quick practice** (ml-004, "Quick tour · approximately 10 minutes") is
+the fastest way to feel the format; ml-001 to ml-003 are fuller exercises.
+
+## Implementation, briefly
+
+Plain files are the database: each practice is a folder of Markdown/YAML and
+ordinary code files; attempts are timestamped subfolders; progress is one
+YAML file. A small Python service layer is shared by the web dashboard and
+the CLI, Quarto renders these same files into this site, and pytest/testthat
+prove the official solutions run. Details:
+[Architecture](https://github.com/muzhi-liu/practice-lab/blob/main/ARCHITECTURE.md) ·
+[Privacy](https://github.com/muzhi-liu/practice-lab/blob/main/PRIVACY.md) ·
+[How to Use](guide.qmd).

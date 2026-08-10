@@ -1,67 +1,78 @@
 {% extends "base.html" %}
 {% block title %}Add question · Practice Lab{% endblock %}
 {% block content %}
-<h1>Add a question</h1>
+<h1>Paste and practice</h1>
+<p class="muted">Only the question itself is required — paste text <em>or</em>
+attach a file. Everything else has sensible defaults you can edit later.</p>
 {% if error %}<p class="error">{{ error }}</p>{% endif %}
 
-<form method="post" action="/add" enctype="multipart/form-data" class="addform">
+<form method="post" action="/add" enctype="multipart/form-data" class="addform"
+      data-single-submit>
+  <input type="hidden" name="form_token" value="{{ form_token }}">
   <fieldset>
-    <legend>Quick add</legend>
-    <label>Title *
-      <input name="title" required maxlength="120" placeholder="e.g. Grouped summaries with dplyr">
+    <legend>The question</legend>
+    <label for="problem_text">Question text (Markdown)
+      <textarea id="problem_text" name="problem_text" rows="7"
+        placeholder="Paste the problem here — or just attach a screenshot/PDF below."></textarea>
     </label>
-    <label>Problem (Markdown) *
-      <textarea name="problem_text" rows="6" required
-        placeholder="State the task: inputs, what to produce, how you'll know it's right."></textarea>
-    </label>
-    <div class="row">
-      <label>Topics * <span class="muted">(comma-separated)</span>
-        <input name="topics" required placeholder="statistics, regression">
-      </label>
-      <fieldset class="inline-fieldset"><legend>Languages *</legend>
-        <label class="check"><input type="checkbox" name="languages" value="python" checked> Python</label>
-        <label class="check"><input type="checkbox" name="languages" value="r"> R</label>
-      </fieldset>
-    </div>
-    <label>Attachments <span class="muted">(images, PDF, CSV, scripts, notebooks — drag &amp; drop or browse)</span>
+    <label for="attachments">Attachments
+      <span class="muted">(images, PDF, CSV, scripts, notebooks — drag &amp; drop;
+      max {{ max_file_mb }} MB each, {{ max_total_mb }} MB total)</span>
       <input type="file" name="attachments" multiple id="attachments"
              accept=".png,.jpg,.jpeg,.gif,.svg,.webp,.pdf,.csv,.tsv,.txt,.md,.json,.yml,.yaml,.py,.r,.sql,.ipynb,.qmd,.parquet">
+      <span id="file-list" class="muted" aria-live="polite"></span>
     </label>
+    <fieldset class="inline-fieldset"><legend>Languages</legend>
+      <label class="check"><input type="checkbox" name="languages" value="python"
+        {% if config.default_language == "python" %}checked{% endif %}> Python</label>
+      <label class="check"><input type="checkbox" name="languages" value="r"
+        {% if config.default_language == "r" %}checked{% endif %}> R</label>
+    </fieldset>
   </fieldset>
 
   <details class="advanced">
-    <summary>Advanced fields (optional)</summary>
+    <summary>Advanced fields (all optional)</summary>
     <div class="row">
-      <label>Difficulty
-        <select name="difficulty">{% for d in [1,2,3,4,5] %}<option {% if d == 2 %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+      <label for="title">Title <span class="muted">(auto-derived when blank)</span>
+        <input id="title" name="title" maxlength="120"></label>
+      <label for="topics">Topics <span class="muted">(comma-separated; blank → inbox)</span>
+        <input id="topics" name="topics" list="topic-list" placeholder="statistics, regression">
+        <datalist id="topic-list">{% for t in topics %}<option value="{{ t }}">{% endfor %}</datalist>
       </label>
-      <label>Estimated minutes <input type="number" name="estimated_minutes" value="60" min="5" max="600"></label>
-      <label>Source <input name="source" placeholder="book, course, paper, own idea"></label>
-      <label>Prerequisites <span class="muted">(ids, comma-separated)</span>
-        <input name="prerequisites" placeholder="stat-001"></label>
+      <label for="difficulty">Difficulty
+        <select id="difficulty" name="difficulty">{% for d in [1,2,3,4,5] %}<option {% if d == 2 %}selected{% endif %}>{{ d }}</option>{% endfor %}</select></label>
+      <label for="estimated_minutes">Estimated minutes
+        <input id="estimated_minutes" type="number" name="estimated_minutes"
+               value="{{ config.default_minutes }}" min="5" max="600"></label>
+      <label for="source">Source <input id="source" name="source" placeholder="book, course, paper, own idea"></label>
+      <label for="prerequisites">Prerequisites <span class="muted">(ids)</span>
+        <input id="prerequisites" name="prerequisites" placeholder="stat-001"></label>
     </div>
-    <label>Learning objectives (Markdown list)
-      <textarea name="learning_objectives" rows="3" placeholder="- objective 1&#10;- objective 2"></textarea></label>
-    <label>Starter code
-      <textarea name="starter_code" rows="4" class="mono" placeholder="# given to you in the attempt cell"></textarea></label>
-    <label>Official solution <span class="muted">(saved to solutions/, not shown in the attempt)</span>
-      <textarea name="official_solution" rows="6" class="mono"></textarea></label>
-    <label>Tests <span class="muted">(saved to tests/)</span>
-      <textarea name="tests_code" rows="4" class="mono"></textarea></label>
-    <label>Expected output
-      <textarea name="expected_output" rows="3" class="mono"></textarea></label>
-    <label>Review questions (Markdown)
-      <textarea name="review_questions" rows="3"></textarea></label>
+    <label for="learning_objectives">Learning objectives (Markdown list)
+      <textarea id="learning_objectives" name="learning_objectives" rows="2"></textarea></label>
+    <label for="starter_code">Starter code <span class="muted">(appears in every attempt)</span>
+      <textarea id="starter_code" name="starter_code" rows="4" class="mono"></textarea></label>
+    <label for="expected_output">Expected output
+      <textarea id="expected_output" name="expected_output" rows="2" class="mono"></textarea></label>
+    <label for="hint1">Hint 1 <span class="muted">(collapsed on the practice page)</span>
+      <textarea id="hint1" name="hint1" rows="2"></textarea></label>
+    <label for="hint2">Hint 2
+      <textarea id="hint2" name="hint2" rows="2"></textarea></label>
+    <label for="official_solution">Official solution <span class="muted">(saved to solutions/, never shown in attempts)</span>
+      <textarea id="official_solution" name="official_solution" rows="5" class="mono"></textarea></label>
+    <label for="tests_code">Tests <span class="muted">(saved to tests/)</span>
+      <textarea id="tests_code" name="tests_code" rows="3" class="mono"></textarea></label>
+    <label for="review_questions">Review questions (Markdown)
+      <textarea id="review_questions" name="review_questions" rows="2"></textarea></label>
   </details>
 
   <div class="actions">
     <button class="btn-accent" type="submit" name="action" value="start">Create and start</button>
     <button type="submit" name="action" value="inbox">Save to inbox</button>
   </div>
-  <p class="muted">New questions are created in
-    {% if config.private_root %}your private practice folder
-    ({{ config.private_root.path }}){% else %}this repository's practices/
-    folder (configure a private root in .practice-lab.local.toml to keep your
-    real practices outside the public repo){% endif %}.</p>
+  <p class="muted">Created in your private folder
+  ({{ config.private_root.path if config.private_root else "configure one in Settings" }}).
+  Uncategorized questions get the <strong>inbox</strong> topic so you can sort
+  them later from the dashboard's Inbox panel.</p>
 </form>
 {% endblock %}

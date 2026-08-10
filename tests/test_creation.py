@@ -46,15 +46,29 @@ def test_advanced_fields_land_in_the_right_files(tmp_root):
 
 
 def test_bad_inputs_rejected_with_friendly_errors(tmp_root):
-    with pytest.raises(CreationError, match="title"):
+    # Capture-first: with NO title, NO question text, and NO attachments
+    # there is nothing to practice - that is the one hard requirement.
+    with pytest.raises(CreationError, match="question text"):
         create_practice(tmp_root, title="  ", topics=["x"], languages=["python"])
-    with pytest.raises(CreationError, match="topic"):
-        create_practice(tmp_root, title="T", topics=[], languages=["python"])
     with pytest.raises(CreationError, match="language"):
         create_practice(tmp_root, title="T", topics=["x"], languages=["fortran"])
     with pytest.raises(CreationError, match="Difficulty"):
         create_practice(tmp_root, title="T", topics=["x"], languages=["python"],
                         difficulty=9)
+
+
+def test_capture_defaults_title_and_inbox_topic(tmp_root):
+    # Question text only -> derived title + inbox topic.
+    s = create_practice(tmp_root, topics=[], languages=["python"],
+                        problem_text="Compute the median of a streaming series.\nMore detail.")
+    meta = load_yaml(tmp_root.practices_dir / s["dir"] / "metadata.yml")
+    assert meta["title"].startswith("Compute the median")
+    assert meta["topics"] == ["inbox"]
+    # Attachment-only -> title from the filename.
+    s2 = create_practice(tmp_root, topics=[], languages=["python"],
+                         attachment_names=["sales_report_2026.pdf"])
+    meta2 = load_yaml(tmp_root.practices_dir / s2["dir"] / "metadata.yml")
+    assert "sales report 2026" in meta2["title"]
 
 
 def test_attachment_filenames_are_sanitized(tmp_root):

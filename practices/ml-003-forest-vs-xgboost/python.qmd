@@ -9,6 +9,9 @@ execute:
 
 ## Problem statement
 
+<a class="cpl-codespaces" href="https://codespaces.new/muzhi-liu/practice-lab">Open this practice in GitHub Codespaces</a>
+<span class="cpl-tag">runs in your browser; open this folder under practices/ after it starts</span>
+
 Simulate a nonlinear tabular regression task in-script (no files): n = 2000
 rows, 8 features drawn Uniform(-2, 2), outcome
 `y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise`, with `f6`-`f8` pure

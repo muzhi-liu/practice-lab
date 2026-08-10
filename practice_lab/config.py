@@ -55,6 +55,12 @@ class Config:
     private_root: ContentRoot | None
     editor_command: str = "code"
     port: int = 0
+    default_language: str = "python"    # prefill for capture + practice-now
+    show_demo: bool = True              # show demo practices in the local app
+    default_minutes: int = 30           # estimated-minutes default for capture
+    # Explicit development/test escape hatch: without it, question capture is
+    # refused until a private root exists (never silently write demo content).
+    allow_demo_writes: bool = False
 
     @property
     def roots(self) -> list[ContentRoot]:
@@ -129,5 +135,70 @@ def load_config(repo_root: Path | None = None) -> Config:
     if not isinstance(port, int) or port < 0 or port > 65535:
         raise ConfigError(f"[server].port must be an integer 0-65535, got {port!r}")
 
+    prefs = raw.get("preferences") or {}
+    language = prefs.get("default_language", "python")
+    if language not in ("python", "r"):
+        raise ConfigError(f"[preferences].default_language must be 'python' or 'r', got {language!r}")
+    show_demo = prefs.get("show_demo", True)
+    if not isinstance(show_demo, bool):
+        raise ConfigError(f"[preferences].show_demo must be true/false, got {show_demo!r}")
+    minutes = prefs.get("default_minutes", 30)
+    if not isinstance(minutes, int) or not (1 <= minutes <= 600):
+        raise ConfigError(f"[preferences].default_minutes must be 1-600, got {minutes!r}")
+
+    import os
     return Config(demo_root=demo, private_root=private,
-                  editor_command=editor.strip(), port=port)
+                  editor_command=editor.strip(), port=port,
+                  default_language=language, show_demo=show_demo,
+                  default_minutes=minutes,
+                  allow_demo_writes=os.environ.get("PRACTICE_LAB_ALLOW_DEMO_WRITES") == "1")
+
+
+def default_private_root() -> Path:
+    """Suggested location for the setup wizard (Documents on Windows)."""
+    docs = Path.home() / "Documents"
+    return (docs if docs.is_dir() else Path.home()) / "Practice Lab"
+
+
+def write_config(repo_root: Path | None = None, *, private_root: str,
+                 editor_command: str = "code", default_language: str = "python",
+                 show_demo: bool = True, default_minutes: int = 30,
+                 port: int = 0) -> Path:
+    """Write .practice-lab.local.toml atomically, then validate by reloading.
+
+    Used by the setup wizard and Settings page so nobody has to hand-edit
+    TOML. Raises ConfigError (leaving any previous file intact) if the result
+    would be invalid.
+    """
+    root = repo_root or REPO_ROOT
+    ppath = Path(private_root).expanduser()
+    if not str(private_root).strip():
+        raise ConfigError("The private content path must not be empty.")
+    if not ppath.is_absolute():
+        raise ConfigError(f"The private content path must be absolute, got {private_root!r}")
+    body = (
+        "# Practice Lab local configuration - written by the setup wizard.\n"
+        "# Safe to edit by hand; see practice-lab.sample.toml for reference.\n\n"
+        "[content]\n"
+        f'private_root = "{ppath.as_posix()}"\n\n'
+        "[editor]\n"
+        f'command = "{editor_command.strip()}"\n\n'
+        "[preferences]\n"
+        f'default_language = "{default_language}"\n'
+        f"show_demo = {'true' if show_demo else 'false'}\n"
+        f"default_minutes = {int(default_minutes)}\n\n"
+        "[server]\n"
+        f"port = {int(port)}\n"
+    )
+    # Validate the candidate BEFORE replacing the real file.
+    try:
+        tomllib.loads(body)
+    except tomllib.TOMLDecodeError as exc:  # pragma: no cover - body is ours
+        raise ConfigError(f"Generated configuration is invalid TOML: {exc}") from exc
+    _init_content_root(ppath)
+    cfg_path = root / CONFIG_FILENAME
+    tmp = cfg_path.with_suffix(".toml.tmp")
+    tmp.write_text(body, encoding="utf-8")
+    tmp.replace(cfg_path)
+    load_config(root)  # raises ConfigError if anything is off
+    return cfg_path
