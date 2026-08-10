@@ -1,3 +1,28 @@
 {
-  "entries": []
+  "entries": [
+    {
+      "id": "ml-001",
+      "status": "review",
+      "interval_days": 14,
+      "last_reviewed": "2026-08-03",
+      "next_review": "2026-08-17",
+      "history_count": 2
+    },
+    {
+      "id": "ml-002",
+      "status": "learning",
+      "interval_days": 3,
+      "last_reviewed": "2026-08-08",
+      "next_review": "2026-08-11",
+      "history_count": 1
+    },
+    {
+      "id": "ml-003",
+      "status": "new",
+      "interval_days": 0,
+      "last_reviewed": null,
+      "next_review": null,
+      "history_count": 0
+    }
+  ]
 }

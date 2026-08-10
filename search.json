@@ -44,6 +44,841 @@
     ]
   },
   {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "",
+    "text": "Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise, with f6-f8 pure noise features, seed 42. On one fixed train/validation split (80/20), compare RandomForestRegressor (all defaults) against XGBRegressor at learning rates 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit XGBoost once more with early_stopping_rounds and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the- mean baseline, the RF column barely moves across sizes while the XGBoost columns move a lot, early stopping halts before the round budget, and the noise features f6-f8 sit at the bottom of both importance rankings.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#problem-statement",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#problem-statement",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "",
+    "text": "Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise, with f6-f8 pure noise features, seed 42. On one fixed train/validation split (80/20), compare RandomForestRegressor (all defaults) against XGBRegressor at learning rates 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit XGBoost once more with early_stopping_rounds and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the- mean baseline, the RF column barely moves across sizes while the XGBoost columns move a lot, early stopping halts before the round budget, and the noise features f6-f8 sit at the bottom of both importance rankings.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#learning-objectives",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#learning-objectives",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain bagging vs boosting and predict how each responds to more trees\nfit RandomForestRegressor and XGBRegressor on the same split and compare them fairly with a validation-RMSE curve\nexplain why RF is robust to its defaults while boosting requires the learning rate and the number of rounds to be tuned together\nuse XGBoost early stopping (early_stopping_rounds + eval_set) and read best_iteration\ncompare impurity-based and gain-based feature importances and explain why they can disagree on interaction terms",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#concepts-and-definitions",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#concepts-and-definitions",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. Python-specific notes: since xgboost 2.0, early_stopping_rounds is a constructor argument of XGBRegressor (passing it to .fit() raises an error), and after early stopping .predict() automatically uses the best iteration. sklearn’s RF feature_importances_ is impurity-based; XGBoost’s is gain-based by default.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#input-output-description",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#input-output-description",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\nNothing external — data simulated in-script with numpy.random.default_rng(42): X (2000 x 8 DataFrame, columns f1-f8), y (Series)\n\n\nOutput\nPrinted report: baseline RMSE; a 5-row table of validation RMSE (rf_default, xgb_lr_030, xgb_lr_005) by n_estimators; early-stopping best iteration + RMSE; top-3 importances per model and their overlap count",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#before-coding-checklist",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#before-coding-checklist",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#my-attempt",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#my-attempt",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: simulate the data (n=2000, 8 uniform features, nonlinear\n# signal on f1-f5 only, seed 42) and make an 80/20 train/validation split.\n\n\n# Milestone 2: baseline RMSE (predict the training mean), then fit\n# RandomForestRegressor with defaults at n_estimators in [25, 50, 100, 200,\n# 400] and record validation RMSE for each size.\n\n\n# Milestone 3: same sizes for XGBRegressor (max_depth=3) at learning_rate\n# 0.30 and 0.05; assemble the three curves into one comparison table.\n\n\n# Milestone 4: refit XGBoost with n_estimators=500 and\n# early_stopping_rounds=30 monitored on the validation set; report\n# best_iteration and the resulting RMSE.\n\n\n# Milestone 5: compare top-3 feature importances (RF impurity vs XGB gain)\n# and check how much importance lands on the noise features f6-f8.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#hint-1",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#hint-1",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nWrite small functions, not one script: make_data, split_data, rmse, then one function per model that takes (X_tr, y_tr, X_va, y_va, n_estimators, ...) and returns a validation RMSE. The comparison table is then just a loop over [25, 50, 100, 200, 400] building a DataFrame. Fix random_state/seed everywhere so reruns match.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#hint-2",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#hint-2",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\nFor early stopping the modern xgboost API is: XGBRegressor(n_estimators=500, learning_rate=0.15, max_depth=3, early_stopping_rounds=30, eval_metric=\"rmse\") and then model.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False); read model.best_iteration afterwards. For the importance comparison, wrap both feature_importances_ arrays in pd.Series(..., index=X.columns), sort descending, and intersect the top-3 index sets.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#complete-solution",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#complete-solution",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.py. Run it with:\npython practices/ml-003-forest-vs-xgboost/solutions/solution.py\nCore code (the script adds a main() that prints the full report):\n\nimport numpy as np\nimport pandas as pd\nfrom sklearn.ensemble import RandomForestRegressor\nfrom xgboost import XGBRegressor\n\nSEED = 42\nFEATURE_NAMES = [f\"f{i}\" for i in range(1, 9)]\nENSEMBLE_SIZES = [25, 50, 100, 200, 400]\n\ndef make_data(n_rows=2000, seed=SEED):\n    rng = np.random.default_rng(seed)\n    X = pd.DataFrame(rng.uniform(-2.0, 2.0, size=(n_rows, 8)),\n                     columns=FEATURE_NAMES)\n    signal = (4.0 * np.sin(1.5 * X[\"f1\"]) + 3.0 * X[\"f2\"] * X[\"f3\"]\n              + 2.0 * X[\"f4\"] ** 2 - 1.5 * X[\"f5\"])\n    y = signal + rng.normal(0.0, 1.5, size=n_rows)\n    return X, pd.Series(np.asarray(y), name=\"y\")\n\ndef split_data(X, y, valid_frac=0.2, seed=SEED):\n    rng = np.random.default_rng(seed)\n    idx = rng.permutation(len(X))\n    n_valid = int(len(X) * valid_frac)\n    va, tr = idx[:n_valid], idx[n_valid:]\n    return X.iloc[tr], X.iloc[va], y.iloc[tr], y.iloc[va]\n\ndef rmse(y_true, y_pred):\n    return float(np.sqrt(np.mean((np.asarray(y_true, dtype=float)\n                                  - np.asarray(y_pred, dtype=float)) ** 2)))\n\ndef rf_validation_rmse(X_tr, y_tr, X_va, y_va, n_estimators):\n    model = RandomForestRegressor(n_estimators=n_estimators,\n                                  random_state=SEED, n_jobs=-1)\n    model.fit(X_tr, y_tr)\n    return rmse(y_va, model.predict(X_va))\n\ndef xgb_validation_rmse(X_tr, y_tr, X_va, y_va, n_estimators, learning_rate):\n    model = XGBRegressor(n_estimators=n_estimators,\n                         learning_rate=learning_rate, max_depth=3,\n                         random_state=SEED, n_jobs=-1, verbosity=0)\n    model.fit(X_tr, y_tr)\n    return rmse(y_va, model.predict(X_va))\n\ndef validation_curve_table(X_tr, y_tr, X_va, y_va, sizes=ENSEMBLE_SIZES):\n    return pd.DataFrame([\n        {\"n_estimators\": s,\n         \"rf_default\": rf_validation_rmse(X_tr, y_tr, X_va, y_va, s),\n         \"xgb_lr_030\": xgb_validation_rmse(X_tr, y_tr, X_va, y_va, s, 0.30),\n         \"xgb_lr_005\": xgb_validation_rmse(X_tr, y_tr, X_va, y_va, s, 0.05)}\n        for s in sizes])\n\ndef fit_xgb_early_stopping(X_tr, y_tr, X_va, y_va, learning_rate=0.15,\n                           max_rounds=500, patience=30):\n    model = XGBRegressor(n_estimators=max_rounds,\n                         learning_rate=learning_rate, max_depth=3,\n                         random_state=SEED, n_jobs=-1, verbosity=0,\n                         early_stopping_rounds=patience, eval_metric=\"rmse\")\n    model.fit(X_tr, y_tr, eval_set=[(X_va, y_va)], verbose=False)\n    return model, int(model.best_iteration), rmse(y_va, model.predict(X_va))\n\ndef top_features(importances, k=3):\n    return list(importances.sort_values(ascending=False).index[:k])\n\ndef importance_overlap(imp_a, imp_b, k=3):\n    return len(set(top_features(imp_a, k)) & set(top_features(imp_b, k)))",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#line-by-line-explanation",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#line-by-line-explanation",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\nmake_data — one default_rng(seed) generator produces both the feature matrix and the noise, so a single seed reproduces everything. The signal mixes a sine (smooth nonlinearity), a product f2*f3 (pure interaction — invisible to any single-feature look), a square, and one linear term; f6-f8 never enter, giving the importance comparison a ground truth.\nsplit_data — permutes indices with an independent generator and slices the first 20% as validation. Returning views via .iloc keeps the original row indices, which the tests use to verify the split is disjoint.\nrmse — coerces both inputs to float arrays so it accepts Series or arrays interchangeably; returns a plain float for clean printing.\nrf_validation_rmse — deliberately touches nothing but n_estimators: the point of the exercise is what defaults buy you. n_jobs=-1 because bagging is embarrassingly parallel.\nxgb_validation_rmse — max_depth=3 gives classic shallow weak learners; the learning rate is a parameter because the whole lesson is comparing two of them under a shared round budget.\nvalidation_curve_table — one row per ensemble size; refitting from scratch per size keeps the code obvious (see Design decisions for the faster alternative).\nfit_xgb_early_stopping — early_stopping_rounds goes in the constructor (post-2.0 API); fit(..., eval_set=[(X_va, y_va)]) supplies the monitored set. best_iteration is the round with the lowest validation RMSE, and subsequent predict calls use it automatically.\ntop_features / importance_overlap — sort a named Series descending, take the first k names, and count the intersection of the two top-k sets: a crude but honest agreement measure between impurity and gain rankings.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#design-decisions",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#design-decisions",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nOne fixed split, not CV. The lesson is about shapes of curves, not precise error bars; a single 80/20 split keeps every fit comparable and the runtime in seconds. Extension 1 adds CV.\nRF at pure defaults vs XGBoost at two learning rates. That asymmetry is the point: the forest gets no tuning on purpose, so the table shows its worst case against boosting’s sensitivity.\nmax_depth=3 for XGBoost. Shallow trees make the learning-rate/rounds trade-off vivid; the depth-6 default would blur it by adding a second moving part.\nRefit per ensemble size instead of one fit plus predict(iteration_range=...) (XGBoost) or warm_start (RF): O(sizes) redundant work, but each table cell is exactly “this model at this size”, with no shared state to reason about.\nEarly stopping at lr=0.15, budget 500, patience 30. Chosen so the demo genuinely stops early (~iteration 400) rather than exhausting the budget, which is the behavior the section is teaching.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#common-mistakes",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#common-mistakes",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nPassing early_stopping_rounds to .fit() — that was the pre-2.0 API and now raises a TypeError; it belongs in the XGBRegressor constructor.\nComparing the models at a single n_estimators value. At 25 trees XGBoost lr=0.05 looks hopeless and at 400 it looks fine; only the curve tells the real story.\nJudging boosting rounds on training RMSE, which decreases monotonically by construction — always monitor a held-out set.\nForgetting to fix random_state on the models as well as the data, then chasing phantom differences between reruns.\nExpecting the interaction features f2 and f3 to top both importance lists: the interaction’s credit is split between them (and shared with the strong main effects), so rankings differ between models — that is a property of importances, not a bug in your code.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#alternative-solution",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#alternative-solution",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nsklearn alone can do both sides: HistGradientBoostingRegressor(max_iter=500, learning_rate=0.15, early_stopping=True, validation_fraction=0.2, n_iter_no_change=30) is a fast LightGBM-style booster with built-in early stopping — no explicit eval_set plumbing — and permutation_importance gives a model-agnostic importance you can apply identically to both models, which is a cleaner comparison than impurity vs gain. Prefer this stack when you want to stay inside sklearn pipelines or avoid the xgboost dependency; prefer native XGBoost when you need its regularization knobs (min_child_weight, subsample, lambda) or exact control over the monitored metric.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#extensions-and-harder-variants",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#extensions-and-harder-variants",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nReplace the single split with 5-fold CV and add standard errors to the table; check whether the RF-vs-XGB gap survives the noise.\nSweep learning rate over {0.01, 0.05, 0.1, 0.3} with early stopping and plot best-iteration vs learning rate — verify the roughly inverse relationship.\nAdd a strongly correlated duplicate of f1 and watch what happens to both importance rankings (importance splitting across correlated features).\nRaise the noise sd from 1.5 to 4 and re-run: does boosting’s edge over RF shrink when the signal-to-noise ratio drops?\nCompare permutation_importance on the validation set against the built-in importances for both models; explain any rank changes.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#review-questions",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#review-questions",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why does the RF column barely change from 25 to 400 trees while the XGBoost columns change a lot?\n\n\n\n\n\nRF trees are i.i.d. draws averaged together: after a few dozen trees the average has essentially converged, so extra trees only shave a little variance. In boosting, each round adds capacity — the ensemble is still moving toward (or past) the optimum — so validation RMSE depends strongly on the round count until early stopping or overfitting kicks in.\n\n\n\n\n\n\n\n\n\nCautionQ2. Why must early_stopping_rounds be paired with an eval_set, and what does best_iteration mean?\n\n\n\n\n\nEarly stopping needs an out-of-sample signal to know when improvement has stalled; without a monitored set there is nothing to stop on (training loss never stalls). best_iteration is the 0-based round index with the best monitored metric; predict uses exactly that many rounds afterwards, so the final model is the best validation-set model, not the last one trained.\n\n\n\n\n\n\n\n\n\nCautionQ3. XGBoost at lr=0.05 with 25 rounds has RMSE near 4.7 — is that overfitting or underfitting, and how do you tell?\n\n\n\n\n\nUnderfitting: 25 steps of size 0.05 have moved the model only a fraction of the way down the loss, so it is still close to predicting the mean (baseline RMSE about 6). The tell is that both training and validation error are high, and validation error keeps improving as rounds are added — an overfit model would show low training error and worsening validation error.\n\n\n\n\n\n\n\n\n\nCautionQ4. The validation RMSE reported at the early-stopping best iteration is slightly optimistic. Why?\n\n\n\n\n\nThe validation set was used to choose the number of rounds, so the reported minimum is selected over ~500 correlated tries — a winner’s-curse effect. It is a fine model-selection signal but a biased estimate of generalization error; honest reporting needs a third untouched test set or nested CV.\n\n\n\n\n\n\n\n\n\nCautionQ5. Both models put some importance on the pure-noise features f6-f8. Why is it not exactly zero, and which model gives them less?\n\n\n\n\n\nTrees will occasionally split on noise features by chance — any split that happens to reduce impurity in-sample earns importance credit, and deep RF trees (grown to purity) take many such spurious splits. XGBoost’s shallow, regularized trees have only 7 splits each to spend and gain-weighting concentrates credit on real signal, so the noise share is typically smaller (here roughly 7% vs 11% for RF).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#personal-reflection",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#personal-reflection",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "Personal reflection",
+    "text": "Personal reflection\nWhat was hard? What would you do differently? Date your entries.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/python.html#references-and-related-practices",
+    "href": "practices/ml-003-forest-vs-xgboost/python.html#references-and-related-practices",
+    "title": "ml-003 · Random forest vs gradient boosting — Python",
+    "section": "References and related practices",
+    "text": "References and related practices\n\nconcepts — shared background for this practice\nr.qmd — the same exercise with ranger + xgboost’s xgb.train\nml-001 (train/validation split) — prerequisite; the split logic here is the same idea\nml-002 (as-of price join) — sibling demo practice in this lab\nHastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 10 (boosting) and ch. 15 (random forests)\nXGBoost docs: “Notes on Parameter Tuning” and the early-stopping section of the Python API reference",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html",
+    "href": "practices/ml-002-asof-price-join/r.html",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "",
+    "text": "A retailer records every order in an orders data frame (order_id, product_id, order_datetime) and keeps prices in a price_history data frame (product_id, price, effective_from) with one row per price change. Reconstruct the price each order was actually billed at: the most recent effective_from at or before order_datetime for that product. First demonstrate why a naive join on product_id is wrong (it duplicates orders and can attach prices that only took effect after the order), then produce the correct one-row-per-order result with dplyr (filter + slice_max per order, re-joined to the full orders table), and report how many orders have no price in effect yet. All data is generated in-script with base R RNG (fixed seed) — about 400 orders, 60 products, 1–5 price changes each.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#problem-statement",
+    "href": "practices/ml-002-asof-price-join/r.html#problem-statement",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "",
+    "text": "A retailer records every order in an orders data frame (order_id, product_id, order_datetime) and keeps prices in a price_history data frame (product_id, price, effective_from) with one row per price change. Reconstruct the price each order was actually billed at: the most recent effective_from at or before order_datetime for that product. First demonstrate why a naive join on product_id is wrong (it duplicates orders and can attach prices that only took effect after the order), then produce the correct one-row-per-order result with dplyr (filter + slice_max per order, re-joined to the full orders table), and report how many orders have no price in effect yet. All data is generated in-script with base R RNG (fixed seed) — about 400 orders, 60 products, 1–5 price changes each.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#learning-objectives",
+    "href": "practices/ml-002-asof-price-join/r.html#learning-objectives",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain why an equality join cannot express “price in effect at time t” and what two distinct errors it causes (row duplication, future-price leakage)\nimplement a grouped as-of join in dplyr with inner_join + filter(effective_from &lt;= order_datetime) + slice_max(effective_from, n = 1) per order\nuse relationship = \"many-to-many\" deliberately and understand the warning it silences\nhandle orders placed before a product’s first price without silently dropping them",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#concepts-and-definitions",
+    "href": "practices/ml-002-asof-price-join/r.html#concepts-and-definitions",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. R-specific notes: dplyr has no built-in as-of join, so the practice builds one from primitives (data.table users get roll = TRUE in X[Y, on = ..., roll = TRUE]). Since dplyr 1.1, left_join/inner_join warn on unexpected many-to-many matches unless you declare relationship = \"many-to-many\" — here the blow-up is intentional (candidate generation), so declaring it documents intent. Compare POSIXct timestamps in a single timezone (this practice uses UTC).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#input-output-description",
+    "href": "practices/ml-002-asof-price-join/r.html#input-output-description",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\norders: 400 rows — order_id (chr), product_id (chr), order_datetime (POSIXct, UTC). price_history: ~175 rows — product_id (chr), price (dbl), effective_from (POSIXct, UTC), 1–5 rows per product. Both built in-script with set.seed(42).\n\n\nOutput\nOne row per order with the effective price and its effective_from (NA when no price was in effect yet), plus printed diagnostics: naive-join row count, count of future-price rows, no-price-yet order count, and correct vs shortcut revenue.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#before-coding-checklist",
+    "href": "practices/ml-002-asof-price-join/r.html#before-coding-checklist",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#my-attempt",
+    "href": "practices/ml-002-asof-price-join/r.html#my-attempt",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: generate the synthetic tables (set.seed(42), ~400 orders,\n# 60 products, 1-5 price rows each; make some products first priced mid-year)\n\n\n# Milestone 2: naive left_join on product_id; count the extra rows and the\n# rows whose effective_from is AFTER order_datetime\n\n\n# Milestone 3: correct as-of join - join candidates, filter to prices already\n# in effect, slice_max(effective_from) per order_id\n\n\n# Milestone 4: re-join to the full orders table so no-price-yet orders keep\n# a row with NA price; verify one row per order and no future prices\n\n\n# Milestone 5: report orders with no price yet, and correct revenue vs the\n# \"latest price per product\" shortcut",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#hint-1",
+    "href": "practices/ml-002-asof-price-join/r.html#hint-1",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nThink about what a single order for a product with four price rows becomes after left_join(orders, price_history, by = \"product_id\") — four rows, only one of which can be right, and some of which may not even have existed yet at order time. You need a matching rule that is an inequality on time within each product, then a way to keep only the latest qualifying row per order.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#hint-2",
+    "href": "practices/ml-002-asof-price-join/r.html#hint-2",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\ninner_join(orders, price_history, by = \"product_id\", relationship = \"many-to-many\") |&gt; filter(effective_from &lt;= order_datetime) |&gt; group_by(order_id) |&gt; slice_max(effective_from, n = 1, with_ties = FALSE). Then left_join that result back onto the full orders table by order_id — otherwise orders placed before their product’s first price disappear instead of surfacing as NA.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#complete-solution",
+    "href": "practices/ml-002-asof-price-join/r.html#complete-solution",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.R. Run it with:\nRscript practices/ml-002-asof-price-join/solutions/solution.R\nCore of the solution (data generation and diagnostics omitted here):\n\nasof_price_join &lt;- function(orders, price_history) {\n  candidates &lt;- dplyr::inner_join(orders, price_history, by = \"product_id\",\n                                  relationship = \"many-to-many\") |&gt;\n    dplyr::filter(effective_from &lt;= order_datetime) |&gt;\n    dplyr::group_by(order_id) |&gt;\n    dplyr::slice_max(effective_from, n = 1, with_ties = FALSE) |&gt;\n    dplyr::ungroup()\n  orders |&gt;\n    dplyr::left_join(\n      dplyr::select(candidates, order_id, price, effective_from),\n      by = \"order_id\"\n    ) |&gt;\n    dplyr::arrange(order_id)\n}\n\nWith seed 42 the script reports: naive join 1147 rows (x2.87 duplication) with 342 future-price rows; as-of join 400 rows with 7 no-price-yet orders; correct revenue 27218.25 vs 28811.95 for the latest-price shortcut. (R’s RNG differs from numpy’s, so the exact figures differ from the Python page while every qualitative conclusion is identical.)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#line-by-line-explanation",
+    "href": "practices/ml-002-asof-price-join/r.html#line-by-line-explanation",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\ninner_join(..., relationship = \"many-to-many\"): builds every (order, price version) candidate pair for the same product. The relationship argument declares the row explosion as intentional, silencing dplyr’s many-to-many warning without hiding real bugs elsewhere.\nfilter(effective_from &lt;= order_datetime): discards future prices; &lt;= keeps a price that takes effect at the exact order timestamp.\ngroup_by(order_id) |&gt; slice_max(effective_from, n = 1, with_ties = FALSE): keeps the single most recent qualifying price per order. with_ties = FALSE guarantees exactly one row even if two candidates tied on the timestamp.\nleft_join(orders, ...) at the end: the filter deleted all candidates for orders placed before the product’s first price, so joining back to the full orders table restores those rows with NA price rather than dropping them.\narrange(order_id): a stable, predictable row order for comparisons and printing.\nIn main(), stopifnot(all(matched$effective_from &lt;= matched$order_datetime)) is a runtime guarantee that no future price ever slipped through.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#design-decisions",
+    "href": "practices/ml-002-asof-price-join/r.html#design-decisions",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nPrimitives over a specialized package. dplyr has no merge_asof equivalent, and the filter + slice_max pattern is transparent and testable; for large data the idiomatic upgrade is data.table’s rolling join.\ninner_join for candidates, left_join for the final result. The inner join keeps the candidate table minimal; the closing left join is what preserves no-price-yet orders — the separation makes each step’s job explicit.\nwith_ties = FALSE so the invariant “exactly one row per order” holds by construction, not by luck of the data.\nUTC POSIXct everywhere. Mixing timezones (or naive Date vs POSIXct) in the comparison would silently shift the boundary cases.\nDeliberately adversarial synthetic data. Late-priced products and multiple revisions per product guarantee both failure modes (duplication, future prices) actually occur, so the diagnostics are non-trivial.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#common-mistakes",
+    "href": "practices/ml-002-asof-price-join/r.html#common-mistakes",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nStopping after slice_max without re-joining to orders — orders with no eligible price silently vanish and the result has fewer rows than orders.\nUsing slice_max(price, ...) instead of slice_max(effective_from, ...) — picks the most expensive qualifying price, not the most recent.\nFiltering with &lt; instead of &lt;=, mispricing orders placed at the exact moment a price takes effect.\nDeduplicating the naive join with distinct(order_id, .keep_all = TRUE) — which row survives depends on row order, not on temporal correctness.\nIgnoring (or suppressing globally) the many-to-many warning instead of declaring relationship = \"many-to-many\" on the one join where it is intended.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#alternative-solution",
+    "href": "practices/ml-002-asof-price-join/r.html#alternative-solution",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nWith data.table, an as-of join is native and far more efficient — no candidate blow-up:\n\nlibrary(data.table)\nph &lt;- as.data.table(price_history)\nod &lt;- as.data.table(orders)\nph[, join_time := effective_from]\nod[, join_time := order_datetime]\nresult &lt;- ph[od, on = .(product_id, join_time), roll = TRUE]\n# roll = TRUE rolls the last observation (price) forward to the order time\n\nroll = TRUE implements exactly “most recent at or before”. Prefer it when price history is large; prefer the dplyr version when the team’s codebase is tidyverse-first and data sizes are moderate. A base-R route also exists: split the history by product and findInterval(order_datetime, effective_from) per group — fast, but more bookkeeping.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#extensions-and-harder-variants",
+    "href": "practices/ml-002-asof-price-join/r.html#extensions-and-harder-variants",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nAdd an effective_to column instead (validity intervals) and implement the join with dplyr::join_by(product_id, between(order_datetime, effective_from, effective_to)).\nAdd promotional prices in a second table and resolve precedence (promo wins over list price when both are in effect).\nScale to 10M orders: compare the dplyr candidate-pair approach with data.table rolling joins for time and memory.\nMake order timestamps local-time (America/New_York) while prices stay UTC, and show what breaks around DST transitions.\nBackfill policy: for no-price-yet orders, attach the first price instead (a forward as-of join) and discuss when that is defensible.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#review-questions",
+    "href": "practices/ml-002-asof-price-join/r.html#review-questions",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why does the naive join on product_id produce more rows than there are orders, and what does summing the price column over that result actually measure?\n\n\n\n\n\nEach order matches every price row of its product, so an order for a product with k price versions contributes k rows. Summing price over that result adds each order’s product prices across all versions — it multiple-counts orders and mixes past and future prices, so the total is not revenue under any definition.\n\n\n\n\n\n\n\n\n\nCautionQ2. What does relationship = ‘many-to-many’ do in dplyr 1.1+, and why is it appropriate on the candidate join but a red flag elsewhere?\n\n\n\n\n\nIt declares that multiple matches on both sides are expected, silencing the warning dplyr otherwise emits when a join unexpectedly multiplies rows. On the candidate join the multiplication is the algorithm (every price version is a candidate). Elsewhere, the warning usually signals an unnoticed duplicate key — exactly the bug this practice is about — so it should be investigated, not silenced.\n\n\n\n\n\n\n\n\n\nCautionQ3. An order is placed at exactly the timestamp a new price becomes effective. Which price applies under the filter effective_from &lt;= order_datetime, and why is that the right business rule?\n\n\n\n\n\nThe new price: it satisfies the &lt;= filter and has the largest qualifying effective_from, so slice_max selects it. “Effective from” means the price is in force at that instant. Using &lt; would bill the old price for exactly-boundary orders — an off-by-one that is tiny in aggregate and painful in audits.\n\n\n\n\n\n\n\n\n\nCautionQ4. Why must the final step be a left join from the full orders table rather than just returning the slice_max result?\n\n\n\n\n\nThe inequality filter removes all candidate rows for an order placed before its product’s first price, so that order is absent from the grouped result. Left-joining from orders restores it with NA price, keeping the row count at one per order and making the missing-price cases visible for an explicit downstream decision instead of a silent drop.\n\n\n\n\n\n\n\n\n\nCautionQ5. What does with_ties = FALSE guarantee in slice_max, and what could happen without it?\n\n\n\n\n\nIt guarantees exactly one row per group even when several candidates share the maximum effective_from (e.g. two price rows loaded with identical timestamps). Without it, ties return multiple rows, the “one row per order” invariant breaks, and the subsequent left join would duplicate those orders — quietly reintroducing the very bug the practice set out to fix.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#personal-reflection",
+    "href": "practices/ml-002-asof-price-join/r.html#personal-reflection",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "Personal reflection",
+    "text": "Personal reflection\nWhat was hard? What would you do differently? Date your entries.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/r.html#references-and-related-practices",
+    "href": "practices/ml-002-asof-price-join/r.html#references-and-related-practices",
+    "title": "ml-002 · As-of price joins — R",
+    "section": "References and related practices",
+    "text": "References and related practices\n\ndplyr documentation: slice_max, join relationship argument, and join_by() for inequality joins\ndata.table vignette on rolling joins (roll = TRUE) for the native as-of idiom in R\nconcepts and the Python version of this practice (python)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html",
+    "href": "practices/ml-002-asof-price-join/concepts.html",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "",
+    "text": "A retail order should be billed at the price that was in effect at the moment the order was placed — not the current price, not the average price, and not every price the product has ever had. When prices live in a history table (one row per price change, with an effective_from timestamp), matching each order to its correct price is a temporal join, usually called an as-of join: for each order, pick the price row with the largest effective_from that is at or before order_datetime. A plain equality join on product_id cannot express “at or before”, so it silently attaches every price version to every order — duplicating rows and mixing in prices that did not exist yet when the order was placed.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html#the-big-idea",
+    "href": "practices/ml-002-asof-price-join/concepts.html#the-big-idea",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "",
+    "text": "A retail order should be billed at the price that was in effect at the moment the order was placed — not the current price, not the average price, and not every price the product has ever had. When prices live in a history table (one row per price change, with an effective_from timestamp), matching each order to its correct price is a temporal join, usually called an as-of join: for each order, pick the price row with the largest effective_from that is at or before order_datetime. A plain equality join on product_id cannot express “at or before”, so it silently attaches every price version to every order — duplicating rows and mixing in prices that did not exist yet when the order was placed.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html#definitions",
+    "href": "practices/ml-002-asof-price-join/concepts.html#definitions",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "Definitions",
+    "text": "Definitions\n\nPrice history (slowly changing values): a table with one row per (product_id, effective_from) pair. A price row is in force from its effective_from until the product’s next effective_from (or forever, if it is the latest row).\nAs-of join (backward direction): for each left-table row with timestamp t, join the single right-table row (within the same group, here product_id) whose timestamp is the maximum one satisfying effective_from &lt;= t.\nEffective price: the price returned by the as-of join for a given order — the most recent price change at or before order_datetime.\nFuture price / lookahead leakage: a price whose effective_from is after order_datetime. It exists in the table but was not in force when the order happened; attaching it misstates revenue.\nNo-price-yet order: an order placed before the product’s first effective_from. A correct as-of join returns a missing price for it, which must be handled explicitly (flag, impute, or exclude — a business decision).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html#why-it-matters",
+    "href": "practices/ml-002-asof-price-join/concepts.html#why-it-matters",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "Why it matters",
+    "text": "Why it matters\nRevenue reconstruction, invoicing audits, and any “value at time of event” computation (exchange rates at transaction time, tax rates at sale time, subscription tiers at signup time) all reduce to the same pattern. Getting it wrong is quiet and expensive: a naive join inflates the row count (each order appears once per price version, so summing “revenue” multiple-counts orders) and, if someone deduplicates by keeping an arbitrary row, they can bill an order at a price introduced months later. Both errors pass a schema check and produce plausible-looking totals.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html#pitfalls",
+    "href": "practices/ml-002-asof-price-join/concepts.html#pitfalls",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "Pitfalls",
+    "text": "Pitfalls\n\nJoining on the key only. orders x price_history on product_id yields one row per (order, price version). With 1–5 versions per product, 400 orders can become well over a thousand rows.\nDeduplicating with “latest price per product”. Taking each product’s most recent price and joining that fixes the row count but bills every order at the final price — wrong for any order placed before the last change.\nUsing &lt; instead of &lt;=. A price that becomes effective at the exact timestamp of the order should apply to it. Off-by-one boundary handling is a classic source of small, hard-to-audit discrepancies.\nForgetting the sort requirement. Dedicated as-of implementations (e.g. pandas.merge_asof) require both tables sorted by the time key and will raise (or worse, mis-match) otherwise.\nDropping no-price-yet orders silently. An inner filter-join makes orders without an eligible price disappear; always re-join back to the full orders table so the gaps stay visible.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/concepts.html#check-your-understanding",
+    "href": "practices/ml-002-asof-price-join/concepts.html#check-your-understanding",
+    "title": "ml-002 · As-of price joins — Concepts",
+    "section": "Check your understanding",
+    "text": "Check your understanding\n\n\n\n\n\n\nCautionQ. A product has prices effective Jan 1 ($10), Mar 1 ($12), and Sep 1 ($9). What price applies to an order placed at exactly Mar 1 00:00, and to one placed Feb 15?\n\n\n\n\n\nThe Mar 1 00:00 order pays $12: the as-of rule is effective_from &lt;= order_datetime, and the Mar 1 row satisfies it with the latest timestamp. The Feb 15 order pays $10, because at that moment the Mar 1 change had not yet taken effect — even though it already exists as a row in the table. The Sep 1 price is a future price for both orders and must never be attached to them.\n\n\n\n\n\n\n\n\n\nCautionQ. Why does a naive equality join on product_id both duplicate orders and enable future prices — and why does ‘keep the latest price per product’ not fix it?\n\n\n\n\n\nThe equality join matches an order to all price rows for its product, so an order for a product with 4 price versions appears 4 times (row duplication), and 3 of those rows may carry prices from before or after the order (temporal mismatch, including future prices). Keeping only each product’s latest price restores one row per order but applies the end-of-period price to the whole year, so every order placed before the final change is billed incorrectly. The correct rule is per-order, not per-product: latest effective_from at or before that specific order_datetime.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html",
+    "href": "practices/ml-001-train-validation-split/python.html",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "",
+    "text": "Generate a synthetic imbalanced binary-classification dataset (n = 1500, about 15% positive, 4 informative + 6 noise features, plus one high-cardinality categorical that is pure noise), all in-script with a fixed seed. Then:\n\nWrite a stratified 60/20/20 train/validation/test split by hand and verify each split preserves the 15% positive share.\nShow that standardizing before vs after splitting (scaler fit on all rows vs on training rows only) leaves a logistic regression’s validation accuracy essentially unchanged.\nShow that target-encoding the noise categorical with all rows (peeking) makes it look predictive on validation, while a train-only encoding correctly shows no signal. Use AUC alongside accuracy.\nFit an unconstrained decision tree vs a regularized one, report the train/val/test accuracy of each, then tune max_depth on validation and evaluate the winner on the test set exactly once.\n\nYou know it is correct when the splits partition the rows with preserved class balance, the leaky encoding’s validation AUC is far above 0.5 while the proper one sits near 0.5, and the overfit tree shows a much larger train-val gap than the regularized one.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#problem-statement",
+    "href": "practices/ml-001-train-validation-split/python.html#problem-statement",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "",
+    "text": "Generate a synthetic imbalanced binary-classification dataset (n = 1500, about 15% positive, 4 informative + 6 noise features, plus one high-cardinality categorical that is pure noise), all in-script with a fixed seed. Then:\n\nWrite a stratified 60/20/20 train/validation/test split by hand and verify each split preserves the 15% positive share.\nShow that standardizing before vs after splitting (scaler fit on all rows vs on training rows only) leaves a logistic regression’s validation accuracy essentially unchanged.\nShow that target-encoding the noise categorical with all rows (peeking) makes it look predictive on validation, while a train-only encoding correctly shows no signal. Use AUC alongside accuracy.\nFit an unconstrained decision tree vs a regularized one, report the train/val/test accuracy of each, then tune max_depth on validation and evaluate the winner on the test set exactly once.\n\nYou know it is correct when the splits partition the rows with preserved class balance, the leaky encoding’s validation AUC is far above 0.5 while the proper one sits near 0.5, and the overfit tree shows a much larger train-val gap than the regularized one.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#learning-objectives",
+    "href": "practices/ml-001-train-validation-split/python.html#learning-objectives",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain why held-out data exists and what each of the three splits is for\nimplement a stratified multi-way split from scratch with numpy\ndistinguish harmless preprocessing-before-split (feature scaling) from catastrophic leakage (target encoding on pooled labels), and demonstrate the difference empirically\nread a train/val/test accuracy table and diagnose overfitting from the gap\nrun an honest tuning loop: select on validation, touch test once",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#concepts-and-definitions",
+    "href": "practices/ml-001-train-validation-split/python.html#concepts-and-definitions",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. Python-specific notes: numpy.random.default_rng(seed) gives an isolated generator so the data and the split can be reproduced independently; sklearn.linear_model.LogisticRegression applies an L2 penalty by default (C=1.0), so feature scaling can move its predictions slightly — unpenalized models are affine-invariant and would not move at all.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#input-output-description",
+    "href": "practices/ml-001-train-validation-split/python.html#input-output-description",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\nNothing external — make_synthetic_data(seed=42) builds X (1500 x 10 float), y (1500 ints, 15% ones), group (1500 ints in 0..399, independent of y) in memory\n\n\nOutput\nPrinted report: split sizes and positive shares; validation accuracy with scaler fit on all vs train rows; validation accuracy + AUC for proper vs leaky target encoding; train/val/test accuracy for the overfit and regularized trees; tuned depth and the single test-set evaluation. run_experiments() also returns all numbers as a dict",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#before-coding-checklist",
+    "href": "practices/ml-001-train-validation-split/python.html#before-coding-checklist",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#my-attempt",
+    "href": "practices/ml-001-train-validation-split/python.html#my-attempt",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: generate the data (X, y, group) with a fixed seed and\n# confirm the class imbalance is ~15%.\n\n\n# Milestone 2: stratified 60/20/20 split by hand; check the three index\n# sets are disjoint, cover everything, and preserve the positive share.\n\n\n# Milestone 3: standardization experiment — scaler fit on ALL rows vs on\n# train only; compare logistic-regression validation accuracy.\n\n\n# Milestone 4: target-encoding experiment — encode `group` with all labels\n# vs train labels only; compare validation accuracy AND AUC.\n\n\n# Milestone 5: overfit vs regularized tree (train/val/test table), then\n# tune max_depth on validation and touch the test set exactly once.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#hint-1",
+    "href": "practices/ml-001-train-validation-split/python.html#hint-1",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nFor the stratified split, do not try to split the whole index vector at once. Loop over the two classes: collect that class’s indices with np.flatnonzero(y == cls), shuffle them, and slice off 60% / 20% / the rest. Concatenating the per-class slices automatically preserves the class balance in every split.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#hint-2",
+    "href": "practices/ml-001-train-validation-split/python.html#hint-2",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\nWrite target_encode(group, y, fit_idx) so it only ever reads y[fit_idx]: compute each group’s mean of y over fit_idx rows and map it onto all rows (unseen groups get the global mean over fit_idx). Then the leak is a one-argument change — fit_idx=train_idx is proper, fit_idx=np.arange(n) is peeking. For the demonstration, evaluate with AUC as well as accuracy: with a 15% positive class, accuracy hides the leak because predicted probabilities rarely cross 0.5.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#complete-solution",
+    "href": "practices/ml-001-train-validation-split/python.html#complete-solution",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.py. Run it with:\npython practices/ml-001-train-validation-split/solutions/solution.py\nCore code (the script adds a full report and returns every number):\n\ndef stratified_three_way_split(y, train_frac=0.6, val_frac=0.2, seed=42):\n    rng = np.random.default_rng(seed)\n    train_parts, val_parts, test_parts = [], [], []\n    for cls in np.unique(y):\n        idx = np.flatnonzero(y == cls)\n        rng.shuffle(idx)\n        n_train = int(round(train_frac * idx.size))\n        n_val = int(round(val_frac * idx.size))\n        train_parts.append(idx[:n_train])\n        val_parts.append(idx[n_train:n_train + n_val])\n        test_parts.append(idx[n_train + n_val:])\n    return (np.sort(np.concatenate(train_parts)),\n            np.sort(np.concatenate(val_parts)),\n            np.sort(np.concatenate(test_parts)))\n\n\ndef target_encode(group, y, fit_idx):\n    fit_group, fit_y = group[fit_idx], y[fit_idx]\n    global_mean = float(fit_y.mean())\n    means = {int(g): float(fit_y[fit_group == g].mean())\n             for g in np.unique(fit_group)}\n    return np.array([means.get(int(g), global_mean) for g in group])\n\n\n# The two encodings differ by ONE argument:\nenc_proper = target_encode(group, y, tr)              # leak-free\nenc_leaky = target_encode(group, y, np.arange(y.size))  # peeking\n\nKey output (seed 42): splits 900/300/300 all at 15.0% positive; standardize-before vs -after validation accuracy 0.937 vs 0.937 (difference 0.000); target encoding on the pure-noise categorical gives validation AUC 0.457 proper vs 0.857 leaky; overfit tree train/val/test = 1.000/0.883/0.887 (gap 0.117) vs regularized 0.909/0.893/0.890 (gap 0.016); tuned max_depth=7 scores 0.910 on validation and 0.907 on the once-touched test set.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#line-by-line-explanation",
+    "href": "practices/ml-001-train-validation-split/python.html#line-by-line-explanation",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\nmake_synthetic_data fixes the imbalance exactly (225 ones, shuffled), then builds informative features by adding np.outer(y, shifts) — each positive row’s informative features are shifted up by 0.8-1.6 standard deviations. group = rng.integers(0, 400, size=n) is drawn without looking at y, which is what makes any apparent predictive power of its encoding provably fake.\nstratified_three_way_split shuffles within class and slices 60/20/20. int(round(...)) on per-class counts gives 135/45/45 positives and 765/255/255 negatives — exactly 15% everywhere.\nstandardize(fit_x, *apply_x) computes mu/sd from fit_x only. Calling it as standardize(x, x) reproduces the “fit on everything” mistake; standardize(x[tr], x[tr], x[va]) is the correct pattern.\ntarget_encode maps each group to the mean of y over fit_idx rows. The means.get(..., global_mean) fallback handles groups that appear in validation but not in the fitting rows.\nauc_score is the Mann-Whitney statistic via scipy.stats.rankdata (average ranks, so ties are handled): the probability a random positive outscores a random negative.\nIn run_experiments, experiment 2 fits a logistic regression on the encoded feature alone; a leaky feature with no real signal reaching validation AUC 0.857 is the whole lesson in one number.\nThe tuning loop fits one tree per depth 1..12, keeps the best validation accuracy, and only the final refit model ever sees te — the single test-set touch.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#design-decisions",
+    "href": "practices/ml-001-train-validation-split/python.html#design-decisions",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nHand-rolled split instead of train_test_split twice. The point of the practice is the mechanics: per-class shuffling makes stratification transparent, and rounding per class shows why the counts come out exact.\nA pure-noise categorical for the leak demo. Because group is independent of y by construction, any validation lift is proof of leakage — no need to argue about how much signal is real.\nAUC alongside accuracy. With 15% positives, a model can leak heavily yet keep accuracy near the 0.85 majority baseline because probabilities rarely cross 0.5. The rank-based AUC exposes the leak (0.457 vs 0.857).\nOne target_encode function with a fit_idx argument rather than two functions: it makes “the leak is just a wrong argument” literal, and it is exactly how leaks happen in real pipelines.\nmin_samples_leaf=20 kept fixed while tuning depth so validation compares a one-dimensional family; tuning two knobs on 300 rows invites selection noise.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#common-mistakes",
+    "href": "practices/ml-001-train-validation-split/python.html#common-mistakes",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nSplitting after target-encoding “because the encoder is just feature engineering” — the encoder is part of the model and must be fit on train.\nStratifying only train/test and letting the validation set drift off the base rate; with 300 rows and 15% positives, the share can easily land at 11% or 19% unstratified.\nReporting the best validation accuracy (0.910) as the result instead of the once-touched test accuracy (0.907).\nUsing accuracy alone to check for leakage on imbalanced data — the leaky encoding here moves accuracy by 2 points but AUC by 40 points.\nRe-tuning “just once more” after seeing the test score. That converts the test set into a second validation set, permanently.\nForgetting a fallback for categories unseen in the training rows, which crashes (or silently NaNs) the proper encoding on validation.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#alternative-solution",
+    "href": "practices/ml-001-train-validation-split/python.html#alternative-solution",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nThe scikit-learn idiom: two chained train_test_split calls with stratify=, and a Pipeline so preprocessing is structurally unable to leak:\n\nfrom sklearn.model_selection import train_test_split\nfrom sklearn.pipeline import make_pipeline\nfrom sklearn.preprocessing import StandardScaler\n\nx_tmp, x_te, y_tmp, y_te = train_test_split(\n    x, y, test_size=0.2, stratify=y, random_state=42)\nx_tr, x_va, y_tr, y_va = train_test_split(\n    x_tmp, y_tmp, test_size=0.25, stratify=y_tmp, random_state=42)  # 0.25*0.8=0.2\n\npipe = make_pipeline(StandardScaler(), LogisticRegression(max_iter=2000))\npipe.fit(x_tr, y_tr)          # scaler statistics come from x_tr only\npipe.score(x_va, y_va)\n\nPrefer this in real projects: Pipeline.fit guarantees every step’s statistics come from the training rows, and cross-validation composes with it. The hand-rolled version remains better for learning because nothing is hidden. For leak-resistant target encoding, TargetEncoder in sklearn.preprocessing uses internal cross-fitting.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#extensions-and-harder-variants",
+    "href": "practices/ml-001-train-validation-split/python.html#extensions-and-harder-variants",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nRepeat the split with 50 different seeds and plot the distribution of validation accuracy — how much of the train-val gap is split luck?\nReplace the 60/20/20 split with 5-fold cross-validation for tuning and keep the same untouched test set; compare the chosen depth.\nMake the leak subtler: target-encode with additive smoothing ((sum + m*prior) / (count + m)) and find the smoothing m at which the leaky validation AUC stops being distinguishable from 0.5.\nAdd a time column and show why a random split leaks when the deployment regime is “train on the past, predict the future”.\nShrink the positive class to 3% and observe stratification going from nice-to-have to mandatory (unstratified validation folds can lose the positive class almost entirely).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#review-questions",
+    "href": "practices/ml-001-train-validation-split/python.html#review-questions",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why do we need a validation set at all — why not tune hyperparameters directly on the test set?\n\n\n\n\n\nEvery tuning decision made while looking at a dataset optimizes for that dataset’s quirks. If you tune on the test set, the final score inherits that optimism and you have no clean data left to measure it. The validation set is the designated place to burn optimism; the test set stays clean precisely because it never influenced any choice.\n\n\n\n\n\n\n\n\n\nCautionQ2. The scaler fit on all 1500 rows changed validation accuracy by 0.000. Is standardizing before splitting therefore fine?\n\n\n\n\n\nIt is technically leakage but practically negligible here: pooled feature means/sds are nearly identical to training-only ones at this sample size, and they carry no label information. It becomes dangerous when the statistic involves the target (target encoding), row identity, or when n is tiny or distributions shift across the split. Fix it for hygiene — a Pipeline makes it free — but do not expect conclusions to change.\n\n\n\n\n\n\n\n\n\nCautionQ3. The group feature is independent of y, yet the leaky encoding reaches validation AUC 0.857. Where exactly does the signal come from?\n\n\n\n\n\nFrom the validation labels themselves. With 400 groups over 1500 rows, each group has ~4 members, so one row’s label moves its group mean by ~0.25. Encoding with all rows bakes each validation row’s own label into its feature value; the model then partially reads the answer out of the feature. On new data (whose labels cannot be in the encoding) that signal does not exist — which the train-only encoding correctly shows (AUC 0.457, i.e., chance).\n\n\n\n\n\n\n\n\n\nCautionQ4. The overfit tree scores 1.000 on train and 0.883 on validation; the regularized tree 0.909 and 0.893. What do the gaps tell you, and which model do you prefer?\n\n\n\n\n\nThe 0.117 gap says the unconstrained tree memorized training noise — perfect recall of the fit data, no better generalization. The regularized tree’s 0.016 gap says its training score is an honest preview of held-out performance. Prefer the regularized tree: equal-or-better validation accuracy with far less variance, and its simpler structure is more stable across resamples.\n\n\n\n\n\n\n\n\n\nCautionQ5. Depth 7 won on validation (0.910) and scored 0.907 on test. If test had come back at 0.85, what would be the correct response?\n\n\n\n\n\nReport 0.85 — that is the honest estimate. Do not go back and pick a different depth, because choosing a model using the test score makes the test set a validation set and the new number optimistic. A large val-test drop is itself information: the validation set was overused or too small, so next time hold out more data or use cross-validation for tuning.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#personal-reflection",
+    "href": "practices/ml-001-train-validation-split/python.html#personal-reflection",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "Personal reflection",
+    "text": "Personal reflection\n2026-08-10 — first pass. The AUC-vs-accuracy contrast in the leak demo is the part worth re-deriving from scratch next review: I initially expected the leak to show up in accuracy and it barely did.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/python.html#references-and-related-practices",
+    "href": "practices/ml-001-train-validation-split/python.html#references-and-related-practices",
+    "title": "ml-001 · Train/validation/test splitting — Python",
+    "section": "References and related practices",
+    "text": "References and related practices\n\nconcepts — shared background for this practice\nml-002 (as-of joins) — a time-ordered cousin of the same leakage idea\nml-003 (random forest vs xgboost) — uses this split discipline for model comparison\nHastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 7 (model assessment and selection)\nscikit-learn user guide: “Common pitfalls and recommended practices” (data leakage section)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Python"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Practice Lab",
+    "section": "",
+    "text": "This site is a demo. The three practices below are synthetic teaching examples with fabricated progress data, published so you can see how the system works. Real practicing happens in the local application — practice-lab start — on your own machine, with your own content folder.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#how-it-works",
+    "href": "index.html#how-it-works",
+    "title": "Practice Lab",
+    "section": "How it works",
+    "text": "How it works\nEvery practice you create is a folder with a consistent, self-testing shape:\n\n\n\n\n\n\n\nPiece\nWhat it does\n\n\n\n\nconcepts.qmd\nThe ideas shared by all languages — definitions, pitfalls, intuition\n\n\npython.qmd / r.qmd\nThe exercise: problem statement, your attempt cells, collapsed hints, collapsed solution, explanation, review questions\n\n\ndata/\nSmall local datasets so everything runs offline\n\n\nsolutions/\nOfficial solutions as plain scripts, executed by the test suite\n\n\ntests/\npytest / testthat checks that the solutions actually run\n\n\nmetadata.yml\nTopics, difficulty, status, and spaced-review dates\n\n\n\nHints and solutions are collapsed by default, so a page doubles as a self-test when you return to it weeks later. A four-rating review scheduler (again / hard / good / easy) decides when that return should happen — the Review Queue documents the exact arithmetic.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#use-it-yourself",
+    "href": "index.html#use-it-yourself",
+    "title": "Practice Lab",
+    "section": "Use it yourself",
+    "text": "Use it yourself\nThis repository is a template. To run your own practice log:\n\nClick Use this template on GitHub (or clone it) — you get a fresh, empty copy under your own account.\nFollow the README setup (one script creates the Python environment and checks Quarto/R).\nCreate your first practice:\npython tools/new_practice.py --title \"My first practice\" `\n  --topics statistics --languages python,r --difficulty 2\nWork through it in Positron or VS Code, then record the session:\npython tools/review.py complete &lt;id&gt; --rating good\n\nThe How to Use page walks through the daily loop; the Dashboard shows your catalog, review load, and confidence levels once practices exist.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#practice-catalog",
+    "href": "index.html#practice-catalog",
+    "title": "Practice Lab",
+    "section": "Practice catalog",
+    "text": "Practice catalog\n\n  All topics\n  All languages\n  All difficulties\n  Random practice\n\nLoading catalog…\n\n\n(Demo examples only — in your own copy this catalog fills with whatever you create, and the local dashboard adds attempts, mistakes, and due dates.)",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "dashboard.html",
+    "href": "dashboard.html",
+    "title": "Dashboard",
+    "section": "",
+    "text": "A snapshot of the whole lab, generated from each practice’s metadata.yml and the progress tracker (progress/progress.yml) by tools/build_dashboard.py. Rebuild it any time with:\npython tools/build_dashboard.py\nLoading…\n\nPractices by status\n\n\nPractices by topic\n\n\nPractices by language\n\n\nDue for review\n\n\nLowest confidence\n\n\nRecently added\n\n\nAll practices\n\n  All topics\n  All languages\n  All difficulties\n  All statuses\n  🎲 Random practice",
+    "crumbs": [
+      "Home",
+      "Dashboard"
+    ]
+  },
+  {
     "objectID": "guide.html",
     "href": "guide.html",
     "title": "How to Use the Lab",
@@ -55,11 +890,22 @@
     ]
   },
   {
-    "objectID": "guide.html#the-practice-loop",
-    "href": "guide.html#the-practice-loop",
+    "objectID": "guide.html#the-daily-loop-local-application",
+    "href": "guide.html#the-daily-loop-local-application",
     "title": "How to Use the Lab",
-    "section": "The practice loop",
-    "text": "The practice loop\n\nPick a practice — from the catalog, the dashboard, or let the tools choose:\npython tools/review.py due       # what's scheduled for today\npython tools/review.py random    # or surprise me\nOpen the practice page in Positron (or VS Code with the Quarto extension): practices/&lt;id&gt;-&lt;slug&gt;/python.qmd or r.qmd. Read the problem statement, learning objectives, and the before-coding checklist.\nWork in the “My attempt” section. The attempt cells are ordinary executable Quarto cells — put your cursor in a cell and press Ctrl+Shift+Enter (Windows) / Cmd+Shift+Enter (Mac) to run it. Nothing in the attempt section is graded or overwritten.\nStuck? Open Hint 1. Still stuck? Hint 2. The hints escalate from a nudge to a near-spoiler. Only then open the complete solution and its explanation.\nCheck yourself with the review questions at the bottom — answers are collapsed, so answer out loud (or on paper) first.\nRecord the session:\npython tools/review.py complete &lt;id&gt; --rating good\nRatings: again (couldn’t do it), hard, good, easy. The Review Queue page documents exactly how each rating schedules the next review.",
+    "section": "The daily loop (local application)",
+    "text": "The daily loop (local application)\n\nLaunch: practice-lab start (or the Desktop shortcut created by scripts/make_shortcut.ps1). The dashboard opens in your browser at a 127.0.0.1 address — due reviews, in-progress work, weak areas, and every practice as a card.\nPick: click a due card (or Random), press Start / Re-practice. A fresh attempt folder is created — earlier attempts are never touched — and the working file opens in VS Code at the first TODO.\nWork in the attempt file; the canonical prompt with collapsed hints and solution is right next to it.\nFinish session: back in the dashboard, record rating (again/hard/good/easy), independence, hints used, confidence, time, the main mistake and lesson. The review schedule and dashboard update immediately.\nAdd questions with the + Add question button — Quick Add needs only a title, the problem text, topics, and languages; the Advanced section takes starter code, official solutions, tests, and attachments. No terminal, no manual _quarto.yml editing.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#the-same-loop-from-the-terminal-still-supported",
+    "href": "guide.html#the-same-loop-from-the-terminal-still-supported",
+    "title": "How to Use the Lab",
+    "section": "The same loop from the terminal (still supported)",
+    "text": "The same loop from the terminal (still supported)\n\nPick a practice:\npython tools/review.py due       # what's scheduled for today\npython tools/review.py random    # or surprise me\nOpen the practice page in Positron (or VS Code with the Quarto extension): practices/&lt;id&gt;-&lt;slug&gt;/python.qmd or r.qmd. Read the problem statement, learning objectives, and the before-coding checklist.\nWork in the “My attempt” section. The attempt cells are ordinary executable Quarto cells — put your cursor in a cell and press Ctrl+Shift+Enter (Windows) / Cmd+Shift+Enter (Mac) to run it. Nothing in the attempt section is graded or overwritten.\nStuck? Open Hint 1. Still stuck? Hint 2. The hints escalate from a nudge to a near-spoiler. Only then open the complete solution and its explanation.\nCheck yourself with the review questions at the bottom — answers are collapsed, so answer out loud (or on paper) first.\nRecord the session:\npython tools/review.py complete &lt;id&gt; --rating good\nRatings: again (couldn’t do it), hard, good, easy. The Review Queue page documents exactly how each rating schedules the next review.",
     "crumbs": [
       "Home",
       "How to Use the Lab"
@@ -110,58 +956,887 @@
     ]
   },
   {
-    "objectID": "dashboard.html",
-    "href": "dashboard.html",
-    "title": "Dashboard",
+    "objectID": "practices/ml-001-train-validation-split/concepts.html",
+    "href": "practices/ml-001-train-validation-split/concepts.html",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
     "section": "",
-    "text": "A snapshot of the whole lab, generated from each practice’s metadata.yml and the progress tracker (progress/progress.yml) by tools/build_dashboard.py. Rebuild it any time with:\npython tools/build_dashboard.py\nLoading…\n\nPractices by status\n\n\nPractices by topic\n\n\nPractices by language\n\n\nDue for review\n\n\nLowest confidence\n\n\nRecently added\n\n\nAll practices\n\n  All topics\n  All languages\n  All difficulties\n  All statuses\n  🎲 Random practice",
+    "text": "A model’s accuracy on the rows it was fitted on tells you almost nothing about how it will behave on rows it has never seen — flexible models can memorize noise. Held-out data exists to simulate the future: we hide part of the sample, pretend it does not exist while fitting, and only then ask how well the model does on it. A three-way split refines this further. The training set fits parameters, the validation set compares candidate models and tunes hyperparameters, and the test set answers one final question — “how good is the model we already committed to?” — exactly once. Every decision you make while looking at a data split “spends” that split: after enough peeks, its score is no longer an honest estimate. The same logic extends to preprocessing: any statistic computed from held-out rows (a mean for scaling, a per-category target mean) quietly moves information across the wall, and some of those leaks are catastrophic while others are negligible. This practice makes both kinds concrete.",
     "crumbs": [
       "Home",
-      "Dashboard"
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
     ]
   },
   {
-    "objectID": "index.html",
-    "href": "index.html",
-    "title": "Practice Lab",
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#the-big-idea",
+    "href": "practices/ml-001-train-validation-split/concepts.html#the-big-idea",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
     "section": "",
-    "text": "What this is. An interface I built for practicing R and Python and keeping structured, versioned records of my own exercises. It organizes executable practice documents, self-testing with collapsed hints and solutions, spaced review, and automated checks around established tools — Quarto, Jupyter/knitr cells, and Git. Everything is plain text and runs entirely on your own machine: no accounts, no database, no cloud service.\nYour data stays yours. This site is static documentation — it collects nothing. If you copy the repository to practice with it, your attempts, your practice files, and your review history live only in your copy, on your computer (or your own GitHub account if you choose to push). Nothing is ever transmitted to me.",
+    "text": "A model’s accuracy on the rows it was fitted on tells you almost nothing about how it will behave on rows it has never seen — flexible models can memorize noise. Held-out data exists to simulate the future: we hide part of the sample, pretend it does not exist while fitting, and only then ask how well the model does on it. A three-way split refines this further. The training set fits parameters, the validation set compares candidate models and tunes hyperparameters, and the test set answers one final question — “how good is the model we already committed to?” — exactly once. Every decision you make while looking at a data split “spends” that split: after enough peeks, its score is no longer an honest estimate. The same logic extends to preprocessing: any statistic computed from held-out rows (a mean for scaling, a per-category target mean) quietly moves information across the wall, and some of those leaks are catastrophic while others are negligible. This practice makes both kinds concrete.",
     "crumbs": [
       "Home",
-      "Practice Lab"
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
     ]
   },
   {
-    "objectID": "index.html#how-it-works",
-    "href": "index.html#how-it-works",
-    "title": "Practice Lab",
-    "section": "How it works",
-    "text": "How it works\nEvery practice you create is a folder with a consistent, self-testing shape:\n\n\n\n\n\n\n\nPiece\nWhat it does\n\n\n\n\nconcepts.qmd\nThe ideas shared by all languages — definitions, pitfalls, intuition\n\n\npython.qmd / r.qmd\nThe exercise: problem statement, your attempt cells, collapsed hints, collapsed solution, explanation, review questions\n\n\ndata/\nSmall local datasets so everything runs offline\n\n\nsolutions/\nOfficial solutions as plain scripts, executed by the test suite\n\n\ntests/\npytest / testthat checks that the solutions actually run\n\n\nmetadata.yml\nTopics, difficulty, status, and spaced-review dates\n\n\n\nHints and solutions are collapsed by default, so a page doubles as a self-test when you return to it weeks later. A four-rating review scheduler (again / hard / good / easy) decides when that return should happen — the Review Queue documents the exact arithmetic.",
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#definitions",
+    "href": "practices/ml-001-train-validation-split/concepts.html#definitions",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
+    "section": "Definitions",
+    "text": "Definitions\n\nTraining set — rows used to fit model parameters (coefficients, tree splits). Here: 60% of the data.\nValidation set — rows used to compare models and choose hyperparameters. The model never trains on them, but you repeatedly look at them, so their score drifts optimistic as you tune. Here: 20%.\nTest set — rows used once, at the very end, to report performance of the single model you already selected. Here: 20%.\nStratified split — a split that preserves the class proportions of the full sample inside every fold. With a 15% positive class, a plain random split can hand a small validation set 10% or 20% positives by luck; stratification removes that variance.\nData leakage — any flow of information from held-out rows into choices made during training, including preprocessing statistics.\nTarget encoding — replacing a categorical value with the mean of the target among rows sharing that value. Powerful, and the classic leakage trap: if the means are computed on all rows, each held-out row’s own label is baked into its feature.\nGeneralization gap — the difference between training accuracy and held-out accuracy; large gaps signal overfitting.",
     "crumbs": [
       "Home",
-      "Practice Lab"
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
     ]
   },
   {
-    "objectID": "index.html#use-it-yourself",
-    "href": "index.html#use-it-yourself",
-    "title": "Practice Lab",
-    "section": "Use it yourself",
-    "text": "Use it yourself\nThis repository is a template. To run your own practice log:\n\nClick Use this template on GitHub (or clone it) — you get a fresh, empty copy under your own account.\nFollow the README setup (one script creates the Python environment and checks Quarto/R).\nCreate your first practice:\npython tools/new_practice.py --title \"My first practice\" `\n  --topics statistics --languages python,r --difficulty 2\nWork through it in Positron or VS Code, then record the session:\npython tools/review.py complete &lt;id&gt; --rating good\n\nThe How to Use page walks through the daily loop; the Dashboard shows your catalog, review load, and confidence levels once practices exist.",
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#why-it-matters",
+    "href": "practices/ml-001-train-validation-split/concepts.html#why-it-matters",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
+    "section": "Why it matters",
+    "text": "Why it matters\nEvery applied ML paper, Kaggle submission, and production model review hinges on whether the reported number is honest. Leakage through preprocessing is the most common way honest people fool themselves: the pipeline “works”, the validation score is great, and the deployed model falls flat because the deployment data cannot leak its own labels. Knowing which preprocessing steps are dangerous (anything involving the target, row identity, or time) versus benign-in-practice (means and variances of features, on reasonably sized samples) is what lets you review a pipeline quickly. The train/val/test discipline is also the substrate for everything later: cross-validation, early stopping, and model selection all assume you understand why the test set is touched once.",
     "crumbs": [
       "Home",
-      "Practice Lab"
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
     ]
   },
   {
-    "objectID": "index.html#practice-catalog",
-    "href": "index.html#practice-catalog",
-    "title": "Practice Lab",
-    "section": "Practice catalog",
-    "text": "Practice catalog\n\n  All topics\n  All languages\n  All difficulties\n  Random practice\n\nLoading catalog…\n\n\n(This public copy ships empty by design — the catalog fills up with whatever you create in your own copy.)",
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#pitfalls-and-misconceptions",
+    "href": "practices/ml-001-train-validation-split/concepts.html#pitfalls-and-misconceptions",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
+    "section": "Pitfalls and misconceptions",
+    "text": "Pitfalls and misconceptions\n\n“I standardized before splitting, my results are invalid.” Fitting a scaler on all rows is technically leakage, but with n in the hundreds the pooled mean and standard deviation are nearly identical to the training-only ones — the effect on accuracy is typically zero to the third decimal. Fix it for hygiene, but do not expect results to change.\n“Target encoding is safe because the model never sees the label column.” The encoded feature is a function of labels. If held-out rows contributed to the category means, their labels are inside their own features, and validation scores become fiction.\n“Validation accuracy is my final result.” You chose the model because its validation score was highest, so that score is biased upward. The test set exists to remove that selection bias — which only works if you did not use it while selecting.\n“The split proportions are what matters.” The independence of the splits matters more: shuffle before splitting, stratify on rare outcomes, and split before any target-aware preprocessing.\nUnstratified splits on imbalanced data silently change the base rate each fold sees, which moves accuracy even if the model is unchanged.",
     "crumbs": [
       "Home",
-      "Practice Lab"
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#mental-model",
+    "href": "practices/ml-001-train-validation-split/concepts.html#mental-model",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
+    "section": "Mental model",
+    "text": "Mental model\nThink of the three splits as three rooms with one-way doors:\n\n\n\n\n\n\n\n\nRoom\nWho may enter\nHow often\n\n\n\n\nTraining\nthe fitting algorithm\nas much as it wants\n\n\nValidation\nyou, comparing models\nmany times, score decays with use\n\n\nTest\nyou, reporting the final number\nexactly once\n\n\n\nPreprocessing is part of the model, so it lives in the training room: any statistic it needs must be computed there and carried out to the other rooms, never recomputed inside them. A leak is any statistic that walked through a door the wrong way — and leaks involving the target are orders of magnitude worse than leaks involving feature moments.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/concepts.html#check-your-understanding",
+    "href": "practices/ml-001-train-validation-split/concepts.html#check-your-understanding",
+    "title": "ml-001 · Train/validation/test splitting — Concepts",
+    "section": "Check your understanding",
+    "text": "Check your understanding\n\n\n\n\n\n\nCautionQ. Your tuned model gets 91% on validation and 88% on test. Which number do you report, and why are they different?\n\n\n\n\n\nReport 88%. The validation score is biased upward because you selected the model that maximized it — over many candidate models, the winner partly wins by luck on those specific 300 rows. The test set was never used for any decision, so its score is an unbiased estimate of performance on new data. The 3-point drop is the price of model selection, not a bug.\n\n\n\n\n\n\n\n\n\nCautionQ. Why does target-encoding a category using all rows leak, when standardizing a feature using all rows is nearly harmless?\n\n\n\n\n\nStandardization uses only feature moments (mean, sd), which are almost the same whether computed on 900 or 1500 rows — and they contain no label information, so nothing about the answer crosses the split boundary. Target encoding computed on all rows embeds each held-out row’s own label into its feature value: in a small category, one row’s label visibly moves the category mean. The model then “predicts” validation labels partly by reading them back out of the feature — signal that vanishes on genuinely new data.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html",
+    "href": "practices/ml-001-train-validation-split/r.html",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "",
+    "text": "Generate a synthetic imbalanced binary-classification dataset (n = 1500, about 15% positive, 4 informative + 6 noise features, plus one high-cardinality categorical that is pure noise), all in-script with a fixed seed. Then:\n\nWrite a stratified 60/20/20 train/validation/test split by hand and verify each split preserves the 15% positive share.\nShow that standardizing before vs after splitting (scaler fit on all rows vs on training rows only) leaves a glm logistic regression’s validation accuracy unchanged.\nShow that target-encoding the noise categorical with all rows (peeking) makes it look predictive on validation, while a train-only encoding correctly shows no signal. Use AUC alongside accuracy.\nFit an unconstrained rpart tree vs a regularized one, report the train/val/test accuracy of each, then tune maxdepth on validation and evaluate the winner on the test set exactly once.\n\nYou know it is correct when the splits partition the rows with preserved class balance, the leaky encoding’s validation AUC is far above 0.5 while the proper one sits near 0.5, and the overfit tree shows a much larger train-val gap than the regularized one.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#problem-statement",
+    "href": "practices/ml-001-train-validation-split/r.html#problem-statement",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "",
+    "text": "Generate a synthetic imbalanced binary-classification dataset (n = 1500, about 15% positive, 4 informative + 6 noise features, plus one high-cardinality categorical that is pure noise), all in-script with a fixed seed. Then:\n\nWrite a stratified 60/20/20 train/validation/test split by hand and verify each split preserves the 15% positive share.\nShow that standardizing before vs after splitting (scaler fit on all rows vs on training rows only) leaves a glm logistic regression’s validation accuracy unchanged.\nShow that target-encoding the noise categorical with all rows (peeking) makes it look predictive on validation, while a train-only encoding correctly shows no signal. Use AUC alongside accuracy.\nFit an unconstrained rpart tree vs a regularized one, report the train/val/test accuracy of each, then tune maxdepth on validation and evaluate the winner on the test set exactly once.\n\nYou know it is correct when the splits partition the rows with preserved class balance, the leaky encoding’s validation AUC is far above 0.5 while the proper one sits near 0.5, and the overfit tree shows a much larger train-val gap than the regularized one.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#learning-objectives",
+    "href": "practices/ml-001-train-validation-split/r.html#learning-objectives",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain why held-out data exists and what each of the three splits is for\nimplement a stratified multi-way split from scratch in base R\ndistinguish harmless preprocessing-before-split (feature scaling) from catastrophic leakage (target encoding on pooled labels), and demonstrate the difference empirically\nread a train/val/test accuracy table and diagnose overfitting from the gap\nrun an honest tuning loop with rpart: select on validation, touch test once",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#concepts-and-definitions",
+    "href": "practices/ml-001-train-validation-split/r.html#concepts-and-definitions",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. R-specific notes: an unpenalized glm(..., family = binomial()) is exactly affine-invariant in the features, so the standardize-before-vs-after difference is exactly zero here (in Python, sklearn’s default L2 penalty makes it merely near-zero). For the trees, grow an intentionally overfit rpart with rpart.control(cp = 0, minsplit = 2, minbucket = 1) — the defaults are already regularized, which is easy to forget.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#input-output-description",
+    "href": "practices/ml-001-train-validation-split/r.html#input-output-description",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\nNothing external — make_synthetic_data(seed = 42) builds X (1500 x 10 matrix), y (1500 ints, 15% ones), group (1500 ints in 1..400, independent of y) in memory\n\n\nOutput\nPrinted report: split sizes and positive shares; validation accuracy with scaler fit on all vs train rows; validation accuracy + AUC for proper vs leaky target encoding; train/val/test accuracy for the overfit and regularized trees; tuned depth and the single test-set evaluation. run_experiments() also returns all numbers as a named list",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#before-coding-checklist",
+    "href": "practices/ml-001-train-validation-split/r.html#before-coding-checklist",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#my-attempt",
+    "href": "practices/ml-001-train-validation-split/r.html#my-attempt",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: generate the data (X, y, group) with a fixed seed and\n# confirm the class imbalance is ~15%.\n\n\n# Milestone 2: stratified 60/20/20 split by hand; check the three index\n# sets are disjoint, cover everything, and preserve the positive share.\n\n\n# Milestone 3: standardization experiment — scaler fit on ALL rows vs on\n# train only; compare glm validation accuracy.\n\n\n# Milestone 4: target-encoding experiment — encode `group` with all labels\n# vs train labels only; compare validation accuracy AND AUC.\n\n\n# Milestone 5: overfit vs regularized rpart (train/val/test table), then\n# tune maxdepth on validation and touch the test set exactly once.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#hint-1",
+    "href": "practices/ml-001-train-validation-split/r.html#hint-1",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nFor the stratified split, loop over the classes: sample(which(y == cls)) shuffles that class’s row indices, and slicing off round(0.6 * n_cls) / round(0.2 * n_cls) / the rest gives per-class allocations. Concatenating the per-class slices preserves the class balance in every split automatically.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#hint-2",
+    "href": "practices/ml-001-train-validation-split/r.html#hint-2",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\nWrite target_encode(group, y, fit_idx) so it only ever reads y[fit_idx]: tapply(y[fit_idx], group[fit_idx], mean) gives the per-group means, index them with as.character(group) to map onto all rows, and replace the resulting NAs (groups unseen in fit_idx) with the global mean. The leak is then a one-argument change: fit_idx = train_idx is proper, fit_idx = seq_along(y) is peeking. Evaluate with a rank-based AUC as well as accuracy — with 15% positives, accuracy hides the leak because predicted probabilities rarely cross 0.5.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#complete-solution",
+    "href": "practices/ml-001-train-validation-split/r.html#complete-solution",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.R. Run it with:\nRscript practices/ml-001-train-validation-split/solutions/solution.R\nCore code (the script adds a full report and returns every number):\n\nstratified_three_way_split &lt;- function(y, train_frac = 0.6, val_frac = 0.2,\n                                       seed = 42) {\n  set.seed(seed)\n  train_idx &lt;- integer(0); val_idx &lt;- integer(0); test_idx &lt;- integer(0)\n  for (cls in sort(unique(y))) {\n    idx &lt;- sample(which(y == cls))\n    n_cls &lt;- length(idx)\n    n_train &lt;- round(train_frac * n_cls)\n    n_val &lt;- round(val_frac * n_cls)\n    train_idx &lt;- c(train_idx, idx[seq_len(n_train)])\n    val_idx &lt;- c(val_idx, idx[n_train + seq_len(n_val)])\n    test_idx &lt;- c(test_idx, idx[(n_train + n_val + 1):n_cls])\n  }\n  list(train = sort(train_idx), val = sort(val_idx), test = sort(test_idx))\n}\n\ntarget_encode &lt;- function(group, y, fit_idx) {\n  fit_group &lt;- group[fit_idx]; fit_y &lt;- y[fit_idx]\n  means &lt;- tapply(fit_y, fit_group, mean)\n  enc &lt;- unname(means[as.character(group)])\n  enc[is.na(enc)] &lt;- mean(fit_y)\n  as.numeric(enc)\n}\n\n# The two encodings differ by ONE argument:\nenc_proper &lt;- target_encode(group, y, tr)            # leak-free\nenc_leaky &lt;- target_encode(group, y, seq_along(y))   # peeking\n\nKey output (seed 42): splits 900/300/300 all at 15.0% positive; standardize-before vs -after validation accuracy 0.913 vs 0.913 (difference exactly 0.000 — glm is affine-invariant); target encoding on the pure-noise categorical gives validation AUC 0.484 proper vs 0.846 leaky; overfit tree train/val/test = 1.000/0.863/0.857 (gap 0.137) vs regularized 0.931/0.910/0.920 (gap 0.021); tuned maxdepth = 4 scores 0.910 on validation and 0.920 on the once-touched test set.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#line-by-line-explanation",
+    "href": "practices/ml-001-train-validation-split/r.html#line-by-line-explanation",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\nmake_synthetic_data fixes the imbalance exactly (sample(c(rep(1L, 225), rep(0L, 1275)))), then shifts the informative features by outer(y, shifts) with shifts 0.8-1.6. sample.int(400, n, replace = TRUE) draws group without looking at y, which is what makes any apparent predictive power of its encoding provably fake.\nstratified_three_way_split shuffles within class and slices 60/20/20; idx[n_train + seq_len(n_val)] is the base-R idiom for “the next n_val elements after position n_train”.\nstandardize(fit_x, apply_x) gets its mu/sd from fit_x only, and the double sweep subtracts then divides columnwise.\ntarget_encode builds per-group means with tapply, maps them via named-vector indexing (means[as.character(group)]), and fills NA (groups unseen in fit_idx) with the global mean.\nauc_score is the Mann-Whitney statistic from rank(score) — R’s rank averages ties by default, which is exactly what AUC needs.\nExperiment 2 fits glm(y ~ enc, family = binomial()) on the encoded feature alone; a no-signal feature reaching validation AUC 0.846 is the whole lesson in one number.\nThe overfit tree uses cp = 0, minsplit = 2, minbucket = 1, maxdepth = 30 — you must disable all three brakes, because rpart’s defaults (cp = 0.01, minsplit = 20) already prune.\nThe tuning loop fits one tree per maxdepth 1..12 (keeping minbucket = 20 fixed), keeps the best validation accuracy, refits, and only then predicts on te — the single test-set touch.\nThe autorun guard on the last line lets the test suite source() the file without triggering main().",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#design-decisions",
+    "href": "practices/ml-001-train-validation-split/r.html#design-decisions",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nBase R + rpart only — no caret/tidymodels, so every statistic’s provenance (train rows or all rows) is visible in the code.\nA pure-noise categorical for the leak demo. Because group is independent of y by construction, any validation lift is proof of leakage.\nAUC alongside accuracy. With 15% positives, the leaky model’s accuracy barely moves (0.867 vs a 0.850 baseline) while its AUC leaps to 0.846; rank metrics expose leaks that threshold metrics hide.\nOne target_encode with a fit_idx argument rather than two functions: it makes “the leak is just a wrong argument” literal.\nglm for the scaling experiment precisely because it is unpenalized: the exact-zero difference makes the point sharper than sklearn’s near-zero.\nxval = 0 in every rpart.control so rpart’s internal cross-validation never runs — we are doing our own validation, and the runs stay fast and deterministic.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#common-mistakes",
+    "href": "practices/ml-001-train-validation-split/r.html#common-mistakes",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nSplitting after target-encoding “because the encoder is just feature engineering” — the encoder is part of the model and must be fit on train.\nForgetting that rpart’s defaults already regularize: with cp = 0.01 and minsplit = 20 you cannot demonstrate overfitting, so the “overfit” tree needs cp = 0, minsplit = 2, minbucket = 1.\nIndexing means[group] instead of means[as.character(group)] — the former is positional indexing into the tapply result and silently returns wrong means when some group ids are missing.\nReporting the best validation accuracy as the result instead of the once-touched test accuracy.\nUsing accuracy alone to check for leakage on imbalanced data — here the leak moves accuracy by ~2 points but AUC by ~36 points.\nComparing factor predictions to integers without converting through as.character first (factor levels are not their labels).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#alternative-solution",
+    "href": "practices/ml-001-train-validation-split/r.html#alternative-solution",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nThe rsample/tidymodels idiom handles stratification and guards against preprocessing leaks structurally:\n\nlibrary(rsample)\nlibrary(recipes)\n\nset.seed(42)\nsplit1 &lt;- initial_split(df, prop = 0.8, strata = y)   # 80 / 20 test\nholdout &lt;- testing(split1)\nsplit2 &lt;- initial_split(training(split1), prop = 0.75, strata = y)\ntrain &lt;- training(split2)                              # 0.75 * 0.8 = 60%\nval &lt;- testing(split2)                                 # 20%\n\nrec &lt;- recipe(y ~ ., data = train) |&gt;\n  step_normalize(all_numeric_predictors()) |&gt;\n  prep(training = train)   # scaler stats come from train only\nbake(rec, new_data = val)\n\nPrefer this in real projects — prep()/bake() make it impossible for a step to see held-out rows. The hand-rolled version remains better for learning because nothing is hidden. (For leak-resistant target encoding, the embed package’s step_lencode_glm cross-fits internally.)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#extensions-and-harder-variants",
+    "href": "practices/ml-001-train-validation-split/r.html#extensions-and-harder-variants",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nRepeat the split with 50 different seeds and plot the distribution of validation accuracy — how much of the train-val gap is split luck?\nReplace the 60/20/20 split with 5-fold cross-validation for tuning (write the fold loop by hand) and keep the same untouched test set.\nMake the leak subtler: target-encode with additive smoothing ((sum + m * prior) / (count + m)) and find the smoothing m at which the leaky validation AUC stops being distinguishable from 0.5.\nPrune the overfit tree with printcp()/prune() at the cp minimizing cross-validated error and compare with the validation-tuned depth.\nShrink the positive class to 3% and observe stratification going from nice-to-have to mandatory.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#review-questions",
+    "href": "practices/ml-001-train-validation-split/r.html#review-questions",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why is the standardize-before vs -after difference exactly 0.000 in R but only approximately zero in Python?\n\n\n\n\n\nglm fits an unpenalized logistic regression, and affine transforms of the features are exactly absorbed by the coefficients and intercept — the fitted probabilities are identical, so accuracy matches to the last digit. sklearn’s LogisticRegression penalizes coefficient norms by default (C = 1.0), and the penalty is not scale-invariant, so scaling changes the solution slightly. Both land on the same conclusion: this is not the leak that hurts.\n\n\n\n\n\n\n\n\n\nCautionQ2. Why does the leak demonstration need tapply on fit_idx rows only, and what do the NAs after means[as.character(group)] mean?\n\n\n\n\n\nRestricting to fit_idx is the entire leak control: the per-group means may only read labels the model is allowed to see. The NAs are groups that occur in validation/test but never among the fitting rows — with 400 groups and 900 training rows this happens regularly. They must be filled with the global training mean (a neutral value), not dropped and not computed from the held-out rows themselves.\n\n\n\n\n\n\n\n\n\nCautionQ3. The group feature is independent of y, yet the leaky encoding reaches validation AUC 0.846. Where exactly does the signal come from?\n\n\n\n\n\nFrom the validation labels themselves. With ~4 rows per group, one row’s label moves its group mean by ~0.25, so encoding with all rows bakes each validation row’s own label into its feature value. The glm then reads the answer partially out of the feature. On genuinely new data the signal cannot exist — which the train-only encoding correctly shows (AUC 0.484, i.e., chance).\n\n\n\n\n\n\n\n\n\nCautionQ4. The overfit tree gaps 0.137 train-to-val; the regularized tree gaps 0.021 and beats it on validation. Why does memorizing the training data hurt validation accuracy here?\n\n\n\n\n\nThe unconstrained tree keeps splitting until leaves are pure, so late splits fit noise: with minbucket = 1, single odd rows get their own leaves. Those noise-driven regions misclassify validation rows that fall into them, while the regularized tree’s 20-row leaves average the noise away. The gap is the direct price of variance; the regularized tree gives up 7 points of (meaningless) training accuracy to gain ~5 on validation.\n\n\n\n\n\n\n\n\n\nCautionQ5. The tuned tree scored 0.910 on validation and 0.920 on test — test came out higher. Does that mean the protocol wasted data?\n\n\n\n\n\nNo — it means both numbers are noisy estimates of the same quantity, and with 300 rows each a 1-point difference is well within sampling noise (the standard error of an accuracy near 0.9 on n = 300 is about 1.7 points). Validation is not systematically above test unless you tuned aggressively; here only one hyperparameter was tuned over 12 values, so the selection optimism is small. The protocol’s value shows up when you tune hard, not in any single draw.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#personal-reflection",
+    "href": "practices/ml-001-train-validation-split/r.html#personal-reflection",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "Personal reflection",
+    "text": "Personal reflection\n2026-08-10 — first pass. rpart’s silently regularizing defaults cost me time: the “overfit” tree would not overfit until cp, minsplit, and minbucket were all disabled. Worth remembering that demonstrating a pathology can take more code than avoiding it.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-001-train-validation-split/r.html#references-and-related-practices",
+    "href": "practices/ml-001-train-validation-split/r.html#references-and-related-practices",
+    "title": "ml-001 · Train/validation/test splitting — R",
+    "section": "References and related practices",
+    "text": "References and related practices\n\nconcepts — shared background for this practice\nml-002 (as-of joins) — a time-ordered cousin of the same leakage idea\nml-003 (random forest vs xgboost) — uses this split discipline for model comparison\nHastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 7 (model assessment and selection)\nTherneau and Atkinson, “An Introduction to Recursive Partitioning Using the RPART Routines” (the rpart vignette)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 001 Train Validation Split",
+      "ml-001 · Train/validation/test splitting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html",
+    "href": "practices/ml-002-asof-price-join/python.html",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "",
+    "text": "A retailer records every order in an orders table (order_id, product_id, order_datetime) and keeps prices in a price_history table (product_id, price, effective_from) with one row per price change. Reconstruct the price each order was actually billed at: the most recent effective_from at or before order_datetime for that product. First demonstrate why a naive join on product_id is wrong (it duplicates orders and can attach prices that only took effect after the order), then produce the correct one-row-per-order result with pandas.merge_asof, verify it against an independent filter + groupby implementation, and report how many orders have no price in effect yet. All data is generated in-script with numpy/pandas (fixed seed) — about 400 orders, 60 products, 1–5 price changes each.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#problem-statement",
+    "href": "practices/ml-002-asof-price-join/python.html#problem-statement",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "",
+    "text": "A retailer records every order in an orders table (order_id, product_id, order_datetime) and keeps prices in a price_history table (product_id, price, effective_from) with one row per price change. Reconstruct the price each order was actually billed at: the most recent effective_from at or before order_datetime for that product. First demonstrate why a naive join on product_id is wrong (it duplicates orders and can attach prices that only took effect after the order), then produce the correct one-row-per-order result with pandas.merge_asof, verify it against an independent filter + groupby implementation, and report how many orders have no price in effect yet. All data is generated in-script with numpy/pandas (fixed seed) — about 400 orders, 60 products, 1–5 price changes each.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#learning-objectives",
+    "href": "practices/ml-002-asof-price-join/python.html#learning-objectives",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain why an equality join cannot express “price in effect at time t” and what two distinct errors it causes (row duplication, future-price leakage)\nuse pd.merge_asof with by=, direction=\"backward\", and its sort requirements to perform a grouped temporal join\nreproduce an as-of join from primitives (merge, filter, groupby(...).tail(1)) and use the agreement of two implementations as a correctness check\nhandle orders placed before a product’s first price without silently dropping them",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#concepts-and-definitions",
+    "href": "practices/ml-002-asof-price-join/python.html#concepts-and-definitions",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. Python-specific notes: pd.merge_asof requires both frames sorted by the time key (it raises ValueError: left keys must be sorted otherwise), matches with &lt;= when direction=\"backward\" (the boundary case is included), and leaves NaN in the joined columns when no eligible right-hand row exists.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#input-output-description",
+    "href": "practices/ml-002-asof-price-join/python.html#input-output-description",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\norders: 400 rows — order_id (str), product_id (str), order_datetime (datetime64). price_history: ~175 rows — product_id (str), price (float), effective_from (datetime64), 1–5 rows per product. Both built in-script with numpy.random.default_rng(42).\n\n\nOutput\nOne row per order with the effective price and its effective_from (NaN/NaT when no price was in effect yet), plus printed diagnostics: naive-join row count, count of future-price rows, no-price-yet order count, and correct vs shortcut revenue.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#before-coding-checklist",
+    "href": "practices/ml-002-asof-price-join/python.html#before-coding-checklist",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#my-attempt",
+    "href": "practices/ml-002-asof-price-join/python.html#my-attempt",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: generate the synthetic tables (seeded rng, ~400 orders,\n# 60 products, 1-5 price rows each; make some products first priced mid-year)\n\n\n# Milestone 2: do the naive merge on product_id; count the extra rows and\n# the rows whose effective_from is AFTER order_datetime\n\n\n# Milestone 3: correct as-of join with pd.merge_asof\n# (sort both frames by the time key, by=\"product_id\", direction=\"backward\")\n\n\n# Milestone 4: independent check - merge, filter effective_from &lt;= order_datetime,\n# groupby(order_id).tail(1), re-join to orders; compare with milestone 3\n\n\n# Milestone 5: report orders with no price yet, and correct revenue vs the\n# \"latest price per product\" shortcut",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#hint-1",
+    "href": "practices/ml-002-asof-price-join/python.html#hint-1",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nThink about what a single order for a product with four price rows becomes after orders.merge(price_history, on=\"product_id\") — four rows, only one of which can be right, and some of which may not even have existed yet at order time. You need a join whose matching rule is an inequality on time within each product, not equality on the key alone.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#hint-2",
+    "href": "practices/ml-002-asof-price-join/python.html#hint-2",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\npd.merge_asof(left, right, left_on=\"order_datetime\", right_on=\"effective_from\", by=\"product_id\", direction=\"backward\") — but both frames must first be sorted by their time columns, and afterwards you will want to re-sort by order_id. For the cross-check version: after filtering candidates to effective_from &lt;= order_datetime, sort by [\"order_id\", \"effective_from\"] and keep groupby(\"order_id\").tail(1); then merge that back onto the full orders table with how=\"left\" so no-price-yet orders are kept as NaN rather than dropped.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#complete-solution",
+    "href": "practices/ml-002-asof-price-join/python.html#complete-solution",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.py. Run it with:\npython practices/ml-002-asof-price-join/solutions/solution.py\nCore of the solution (data generation and diagnostics omitted here):\n\ndef asof_price_join(orders, price_history):\n    \"\"\"Most recent price at or before each order's timestamp.\"\"\"\n    left = orders.sort_values(\"order_datetime\", kind=\"mergesort\")\n    right = price_history.sort_values(\"effective_from\", kind=\"mergesort\")\n    merged = pd.merge_asof(\n        left, right,\n        left_on=\"order_datetime\", right_on=\"effective_from\",\n        by=\"product_id\", direction=\"backward\",\n    )\n    return merged.sort_values(\"order_id\").reset_index(drop=True)\n\n\ndef filter_groupby_price_join(orders, price_history):\n    \"\"\"Same result without merge_asof - used as a cross-check.\"\"\"\n    candidates = orders.merge(price_history, on=\"product_id\", how=\"inner\")\n    candidates = candidates[candidates[\"effective_from\"] &lt;= candidates[\"order_datetime\"]]\n    candidates = candidates.sort_values([\"order_id\", \"effective_from\"], kind=\"mergesort\")\n    latest = candidates.groupby(\"order_id\", as_index=False).tail(1)\n    out = orders.merge(latest[[\"order_id\", \"price\", \"effective_from\"]],\n                       on=\"order_id\", how=\"left\")\n    return out.sort_values(\"order_id\").reset_index(drop=True)\n\nWith seed 42 the script reports: naive join 1146 rows (x2.87 duplication) with 363 future-price rows; as-of join 400 rows with 22 no-price-yet orders; correct revenue 24803.74 vs 27153.39 for the latest-price shortcut.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#line-by-line-explanation",
+    "href": "practices/ml-002-asof-price-join/python.html#line-by-line-explanation",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\nsort_values(\"order_datetime\") / sort_values(\"effective_from\"): merge_asof walks both frames in time order with two pointers, so both sides must be sorted by their time keys or pandas raises. kind=\"mergesort\" keeps the sort stable, which makes results deterministic when timestamps tie.\nby=\"product_id\": restricts the temporal match to rows of the same product — without it, an order could pick up another product’s price change.\ndirection=\"backward\": selects the last right-hand row with effective_from &lt;= order_datetime. The &lt;= matters: a price effective at the exact order timestamp applies to that order.\nmerged.sort_values(\"order_id\").reset_index(drop=True): restores a stable, comparison-friendly row order after the time-sorted merge.\nIn the cross-check, the filter effective_from &lt;= order_datetime removes future prices, tail(1) after a stable sort keeps the latest eligible candidate per order, and the final how=\"left\" merge re-attaches orders that lost all candidates (no price yet), preserving them as NaN.\nmain() asserts the two implementations agree with pd.testing.assert_series_equal — two independent algorithms agreeing is a much stronger check than eyeballing a few rows.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#design-decisions",
+    "href": "practices/ml-002-asof-price-join/python.html#design-decisions",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nmerge_asof as the primary implementation. It is O(n log n) in the sorts and linear in the merge, states the temporal intent directly, and is the standard pandas idiom for “value in effect at time t”.\nA second, primitive-based implementation as a built-in cross-check. The filter + groupby version is slower (it materializes every candidate pair) but easy to reason about; agreement between the two catches subtle errors (sort direction, boundary handling) that either alone could hide.\nNo-price-yet orders kept as NaN, not dropped. Whether to exclude, impute, or flag them is a business decision; the join layer’s job is to make the gap visible, not to hide it.\nDeliberately adversarial synthetic data. Late-priced products and multiple revisions per product guarantee both failure modes (duplication, future prices) actually occur, so the diagnostics are non-trivial.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#common-mistakes",
+    "href": "practices/ml-002-asof-price-join/python.html#common-mistakes",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nForgetting to sort before merge_asof — pandas raises ValueError: left keys must be sorted, and the “fix” of sorting only one side still fails on the other.\nUsing direction=\"nearest\" (or \"forward\") — “nearest” can pick a price from after the order if it is closer in time; only \"backward\" matches the billing semantics.\nFiltering with &lt; instead of &lt;=, which misprices orders placed at the exact moment a price takes effect.\nDeduplicating the naive join with drop_duplicates(\"order_id\") — which row survives depends on row order, not on temporal correctness.\nUsing an inner join in the filter + groupby approach’s final step, silently deleting orders that had no eligible price.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#alternative-solution",
+    "href": "practices/ml-002-asof-price-join/python.html#alternative-solution",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nThe solution script itself contains the main alternative (filter_groupby_price_join). A third idiom replaces tail(1) with an index lookup: candidates.loc[candidates.groupby(\"order_id\")[\"effective_from\"].idxmax()] — same result, and convenient when you want the whole winning row without a prior sort. For large data, polars offers join_asof(..., by=\"product_id\", strategy=\"backward\") with the same semantics and much better performance, and DuckDB has a native ASOF JOIN. Prefer the primitive-based approaches when your engine lacks an as-of join (e.g. plain SQL without window tricks: correlated subquery selecting max(effective_from) &lt;= order_datetime).",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#extensions-and-harder-variants",
+    "href": "practices/ml-002-asof-price-join/python.html#extensions-and-harder-variants",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nAdd an effective_to column instead (validity intervals) and implement the join as an interval containment check; handle overlapping intervals.\nAdd promotional prices in a second table and resolve precedence (promo wins over list price when both are in effect).\nScale to 10M orders: benchmark merge_asof vs filter + groupby vs polars join_asof, and measure the memory blow-up of the candidate-pair approach.\nMake prices timezone-aware (store UTC, order timestamps in local time) and show what breaks if you compare naive and aware datetimes.\nBackfill policy: for no-price-yet orders, attach the first price instead (direction=\"forward\") and discuss when that is defensible.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#review-questions",
+    "href": "practices/ml-002-asof-price-join/python.html#review-questions",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why does the naive join on product_id produce more rows than there are orders, and what does summing the price column over that result actually measure?\n\n\n\n\n\nEach order matches every price row of its product, so an order for a product with k price versions contributes k rows. Summing price over that result adds each order’s product prices across all versions — it multiple-counts orders and mixes past and future prices, so the total is not revenue under any definition.\n\n\n\n\n\n\n\n\n\nCautionQ2. What are the sort requirements of pd.merge_asof, and what happens if they are violated?\n\n\n\n\n\nBoth frames must be sorted ascending by their time keys (left_on/right_on or on); with by=, the frames must still be globally sorted by the time key. If unsorted, pandas raises ValueError: left keys must be sorted (or the right-side equivalent) rather than returning wrong answers — but only because it checks; the underlying two-pointer algorithm fundamentally assumes order.\n\n\n\n\n\n\n\n\n\nCautionQ3. An order is placed at exactly the timestamp a new price becomes effective. Which price applies under direction=‘backward’, and why is that the right business rule here?\n\n\n\n\n\nThe new price applies: backward matching uses effective_from &lt;= order_datetime, and the new row has the largest qualifying timestamp. That is the intended semantics of “effective from”: at that instant the price is already in force. Using &lt; would bill the old price for exactly-boundary orders — an off-by-one that is tiny in aggregate and painful in audits.\n\n\n\n\n\n\n\n\n\nCautionQ4. Why does the filter + groupby implementation need a final left join back to the orders table?\n\n\n\n\n\nThe inequality filter removes all candidate rows for an order placed before its product’s first price, so that order vanishes from the grouped result. A left join from the full orders table re-attaches it with NaN price, keeping the row count at one per order and making the missing-price cases visible for an explicit downstream decision instead of a silent drop.\n\n\n\n\n\n\n\n\n\nCautionQ5. The ‘latest price per product’ shortcut returns exactly one row per order. Why is it still wrong, and in which direction did it bias revenue in this dataset?\n\n\n\n\n\nIt bills every order at the product’s final price regardless of when the order happened, so any order placed before the last change is mispriced. Here prices drift via multiplicative steps averaging above 1, so final prices tend to exceed earlier ones and the shortcut overstates revenue (27153.39 vs 24803.74 with seed 42). With falling prices it would understate instead — the sign of the bias depends on the price paths, which is what makes it dangerous.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#personal-reflection",
+    "href": "practices/ml-002-asof-price-join/python.html#personal-reflection",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "Personal reflection",
+    "text": "Personal reflection\nWhat was hard? What would you do differently? Date your entries.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-002-asof-price-join/python.html#references-and-related-practices",
+    "href": "practices/ml-002-asof-price-join/python.html#references-and-related-practices",
+    "title": "ml-002 · As-of price joins — Python",
+    "section": "References and related practices",
+    "text": "References and related practices\n\npandas user guide: “Merge, join, concatenate and compare” — the merge_asof section (temporal/ordered joins)\npolars join_asof and DuckDB ASOF JOIN documentation for the same operation in other engines\nconcepts and the R version of this practice (r)",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 002 Asof Price Join",
+      "ml-002 · As-of price joins — Python"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "",
+    "text": "Random forests and gradient-boosted trees are both ensembles of decision trees, but they combine trees in opposite ways. A random forest grows many deep trees independently on bootstrap samples and averages them — the averaging cancels out each tree’s variance, so the forest is hard to overfit by adding trees and works well straight out of the box. Gradient boosting grows shallow trees sequentially, each one fit to the residual errors of the ensemble so far, scaled by a learning rate — this attacks bias directly and usually wins on tabular benchmarks, but the learning rate and the number of rounds interact, so boosting can overfit and needs a validation set (or early stopping) to know when to stop. This practice makes both behaviors visible on one synthetic regression task.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#the-big-idea",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#the-big-idea",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "",
+    "text": "Random forests and gradient-boosted trees are both ensembles of decision trees, but they combine trees in opposite ways. A random forest grows many deep trees independently on bootstrap samples and averages them — the averaging cancels out each tree’s variance, so the forest is hard to overfit by adding trees and works well straight out of the box. Gradient boosting grows shallow trees sequentially, each one fit to the residual errors of the ensemble so far, scaled by a learning rate — this attacks bias directly and usually wins on tabular benchmarks, but the learning rate and the number of rounds interact, so boosting can overfit and needs a validation set (or early stopping) to know when to stop. This practice makes both behaviors visible on one synthetic regression task.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#definitions",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#definitions",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "Definitions",
+    "text": "Definitions\n\nBagging (bootstrap aggregating): fit the same model class on many bootstrap resamples of the training data and average the predictions. Reduces variance; does not reduce bias.\nRandom forest: bagging over deep decision trees, plus random feature subsetting at each split so the trees are decorrelated and the average helps more.\nBoosting: build an additive model in stages; each new weak learner is fit to the current residuals (more precisely, the negative gradient of the loss) and added with a small step size.\nLearning rate (eta / shrinkage): the multiplier applied to each new tree’s contribution. Smaller values need more rounds but usually generalize better.\nn_estimators / nrounds: the number of trees in the ensemble. For RF it is a convergence knob (more is never worse, only slower); for boosting it is a capacity knob (more can overfit).\nEarly stopping: during boosting, monitor a validation metric and stop once it has not improved for a fixed number of rounds (“patience”), keeping the best iteration.\nFeature importance: a per-feature score of how much the model relied on it — impurity-based for forests, split-gain-based for XGBoost. Both are heuristics, and they can disagree.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#why-it-matters",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#why-it-matters",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "Why it matters",
+    "text": "Why it matters\nTree ensembles are still the strongest default for tabular prediction problems, and the RF-vs-boosting choice comes up in almost every applied project: RF when you want a robust baseline with near-zero tuning, boosting when you want the last few points of accuracy and can afford to tune. The n_estimators/learning-rate interaction and early stopping are also the canonical example of why “more capacity” means different things in different ensemble families — a concept that transfers to neural network training (step size, epochs, early stopping) almost unchanged.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#pitfalls-and-misconceptions",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#pitfalls-and-misconceptions",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "Pitfalls and misconceptions",
+    "text": "Pitfalls and misconceptions\n\n“More trees overfit a random forest.” No — RF validation error flattens out as trees are added; extra trees only cost compute. Overfitting in RF comes from other knobs (tree depth, too-small leaves), not tree count.\n“The default learning rate is fine.” Boosting with a large learning rate can bottom out early and then degrade; a small one can look terrible simply because you did not run enough rounds. Judge (learning rate, rounds) as a pair, never each alone.\nTuning the number of boosting rounds on the training loss — it decreases forever by construction. You need a held-out set.\nReading feature importances as causal effects, or expecting the two models’ importances to match exactly. Interactions get split between the participating features, and impurity vs gain measure different things.\nReporting the early-stopping validation RMSE as an unbiased estimate of generalization error — the validation set chose the number of rounds, so it is mildly optimistic; use a third split or CV for honest reporting.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#mental-model",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#mental-model",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "Mental model",
+    "text": "Mental model\n\n\n\n\n\n\n\n\n\nRandom forest\nGradient boosting\n\n\n\n\nTrees are built\nindependently, in parallel\nsequentially, on residuals\n\n\nIndividual trees\ndeep, low bias, high variance\nshallow “weak learners”\n\n\nEnsemble attacks\nvariance (by averaging)\nbias (by stagewise fitting)\n\n\nMore trees\nconverges, never hurts accuracy\nadds capacity, can overfit\n\n\nKey knobs\nmostly none (depth, mtry)\nlearning rate x rounds, depth\n\n\nFailure mode\nrarely dramatic\nquiet overfitting past the optimum\n\n\n\nA useful analogy: a random forest is a committee poll — many opinionated experts formed their views independently, and you average them. Boosting is an editing pass — each new editor fixes what the previous draft still got wrong, and the learning rate is how bold each edit is allowed to be.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/concepts.html#check-your-understanding",
+    "href": "practices/ml-003-forest-vs-xgboost/concepts.html#check-your-understanding",
+    "title": "ml-003 · Random forest vs gradient boosting — Concepts",
+    "section": "Check your understanding",
+    "text": "Check your understanding\n\n\n\n\n\n\nCautionQ. Why does adding trees to a random forest not cause overfitting, while adding rounds to gradient boosting can?\n\n\n\n\n\nEach RF tree is an independent, identically distributed draw given the data; averaging more draws only tightens the estimate of the ensemble’s expected prediction, so validation error flattens rather than rising. In boosting, every added tree changes the function being fit — the ensemble keeps climbing down the training loss — so past some point the extra rounds start fitting noise and validation error turns back up (or plateaus while training error keeps falling).\n\n\n\n\n\n\n\n\n\nCautionQ. You halve XGBoost’s learning rate and validation RMSE gets much worse. What is the most likely explanation and the fix?\n\n\n\n\n\nYou kept the number of rounds fixed. Half the step size with the same number of steps travels roughly half as far down the loss — the model is now underfit, not worse in general. Increase the rounds (roughly doubling them) or, better, set a generous round budget and let early stopping on a validation set choose the stopping point for the new learning rate.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — Concepts"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "",
+    "text": "Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise, with f6-f8 pure noise features, seed 42. On one fixed train/validation split (80/20), compare a ranger random forest (near defaults) against xgboost — via the xgb.train() + xgb.DMatrix() API — at eta 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit xgboost once more with early_stopping_rounds and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the-mean baseline, the RF column barely moves across sizes while the xgboost columns move a lot, early stopping halts before the round budget, and f6-f8 sit at the bottom of both importance rankings.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#problem-statement",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#problem-statement",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "",
+    "text": "Simulate a nonlinear tabular regression task in-script (no files): n = 2000 rows, 8 features drawn Uniform(-2, 2), outcome y = 4*sin(1.5*f1) + 3*f2*f3 + 2*f4^2 - 1.5*f5 + noise, with f6-f8 pure noise features, seed 42. On one fixed train/validation split (80/20), compare a ranger random forest (near defaults) against xgboost — via the xgb.train() + xgb.DMatrix() API — at eta 0.30 and 0.05 across ensemble sizes 25-400, printing a validation-RMSE table. Then fit xgboost once more with early_stopping_rounds and report the best iteration, and finally compare the two models’ top-3 feature importances. You know it is correct when: both models beat the predict-the-mean baseline, the RF column barely moves across sizes while the xgboost columns move a lot, early stopping halts before the round budget, and f6-f8 sit at the bottom of both importance rankings.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#learning-objectives",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#learning-objectives",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Learning objectives",
+    "text": "Learning objectives\nAfter completing this practice you should be able to:\n\nexplain bagging vs boosting and predict how each responds to more trees\nfit ranger() and xgb.train() on the same split and compare them fairly with a validation-RMSE curve\nexplain why RF is robust to its defaults while boosting requires eta and nrounds to be tuned together\nuse xgboost early stopping (evals + early_stopping_rounds) and read the best iteration back with xgb.attr()\ncompare ranger’s impurity importance with xgb.importance() gain and explain why they can disagree on interaction terms",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#concepts-and-definitions",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#concepts-and-definitions",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Concepts and definitions",
+    "text": "Concepts and definitions\nSee concepts for the shared background. R-specific notes: use the xgb.train() interface with xgb.DMatrix objects, not the xgboost(data, label) convenience wrapper — only xgb.train() exposes the evals watch-list and early stopping cleanly. In xgboost R &gt;= 3.0 the monitored sets are passed as evals = list(valid = dvalid) (the argument was renamed from watchlist), and the best round is read with xgb.attr(fit, \"best_iteration\"). ranger’s importance is off by default; ask for importance = \"impurity\" when you need it.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#input-output-description",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#input-output-description",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Input / output description",
+    "text": "Input / output description\n\n\n\n\n\n\n\nItem\nDescription\n\n\n\n\nInput\nNothing external — data simulated in-script with set.seed(42): a data.frame with columns f1-f8 (Uniform(-2, 2)) and outcome y, 2000 rows\n\n\nOutput\nPrinted report: baseline RMSE; a 5-row table of validation RMSE (rf_default, xgb_eta_030, xgb_eta_005) by ensemble size; early-stopping best iteration + RMSE; top-3 importances per model and their overlap count",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#before-coding-checklist",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#before-coding-checklist",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Before-coding checklist",
+    "text": "Before-coding checklist\n\n\n\n\n\n\n\nI can restate the problem without looking at it\nI know what the output should look like for a tiny example\nI have identified the tricky part\nI know how I will check my answer",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#my-attempt",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#my-attempt",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "My attempt",
+    "text": "My attempt\nWork here. Run cells interactively; nothing below overwrites this section.\n\n# Milestone 1: simulate the data (n=2000, 8 uniform features, nonlinear\n# signal on f1-f5 only, seed 42) and make an 80/20 train/validation split.\n\n\n# Milestone 2: baseline RMSE (predict the training mean), then fit ranger\n# at num.trees in c(25, 50, 100, 200, 400) and record validation RMSE.\n\n\n# Milestone 3: same sizes for xgb.train (max_depth = 3) at eta 0.30 and\n# 0.05; assemble the three curves into one comparison data.frame.\n\n\n# Milestone 4: refit xgboost with nrounds = 500, evals = list(valid = ...),\n# early_stopping_rounds = 30; report the best iteration and its RMSE.\n\n\n# Milestone 5: compare top-3 feature importances (ranger impurity vs\n# xgb.importance gain) and check how much lands on the noise features.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#hint-1",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#hint-1",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Hint 1",
+    "text": "Hint 1\n\n\n\n\n\n\nTipHint 1 — a nudge\n\n\n\n\n\nWrite small functions, not one script: make_data, split_data, rmse, then one function per model that takes the train/valid data frames plus an ensemble size and returns a validation RMSE. Build the comparison table with vapply() over c(25, 50, 100, 200, 400). xgboost wants a numeric matrix — write a feature_matrix() helper that drops the y column and calls as.matrix() — and ranger is happy with the formula interface y ~ ..",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#hint-2",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#hint-2",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Hint 2",
+    "text": "Hint 2\n\n\n\n\n\n\nTipHint 2 — almost a spoiler\n\n\n\n\n\nFor early stopping: xgb.train(params = list(objective = \"reg:squarederror\", eta = 0.15, max_depth = 3), data = dtrain, nrounds = 500, evals = list(valid = dvalid), early_stopping_rounds = 30, verbose = 0), then as.integer(xgb.attr(fit, \"best_iteration\")); a later predict(fit, dvalid) already uses the best iteration. For importances, ranger(..., importance = \"impurity\")$variable.importance is a named vector, and xgb.importance(model = fit) returns a table you can turn into one with setNames(tab$Gain, tab$Feature); sort both, take the top-3 names, and intersect().",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#complete-solution",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#complete-solution",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Complete solution",
+    "text": "Complete solution\n\n\n\n\n\n\nNoteOfficial solution — open only after a real attempt\n\n\n\n\n\nThe official, tested script lives at solutions/solution.R. Run it with:\nRscript practices/ml-003-forest-vs-xgboost/solutions/solution.R\nCore code (the script adds a main() that prints the full report, plus an autorun guard for the tests):\n\nsuppressPackageStartupMessages({\n  library(ranger)\n  library(xgboost)\n})\n\nSEED &lt;- 42L\nENSEMBLE_SIZES &lt;- c(25L, 50L, 100L, 200L, 400L)\n\nmake_data &lt;- function(n_rows = 2000L, seed = SEED) {\n  set.seed(seed)\n  X &lt;- matrix(runif(n_rows * 8L, min = -2, max = 2), ncol = 8L)\n  colnames(X) &lt;- paste0(\"f\", 1:8)\n  signal &lt;- 4 * sin(1.5 * X[, \"f1\"]) + 3 * X[, \"f2\"] * X[, \"f3\"] +\n    2 * X[, \"f4\"]^2 - 1.5 * X[, \"f5\"]\n  df &lt;- as.data.frame(X)\n  df$y &lt;- signal + rnorm(n_rows, mean = 0, sd = 1.5)\n  df\n}\n\nsplit_data &lt;- function(df, valid_frac = 0.2, seed = SEED) {\n  set.seed(seed + 1L)\n  valid_idx &lt;- sample.int(nrow(df), floor(nrow(df) * valid_frac))\n  list(train = df[-valid_idx, , drop = FALSE],\n       valid = df[valid_idx, , drop = FALSE])\n}\n\nrmse &lt;- function(y_true, y_pred) sqrt(mean((y_true - y_pred)^2))\n\nfeature_matrix &lt;- function(df) {\n  as.matrix(df[, setdiff(names(df), \"y\"), drop = FALSE])\n}\n\nrf_validation_rmse &lt;- function(train_df, valid_df, num_trees) {\n  fit &lt;- ranger(y ~ ., data = train_df, num.trees = num_trees, seed = SEED)\n  rmse(valid_df$y, predict(fit, data = valid_df)$predictions)\n}\n\nxgb_validation_rmse &lt;- function(train_df, valid_df, nrounds, eta) {\n  dtrain &lt;- xgb.DMatrix(feature_matrix(train_df), label = train_df$y)\n  fit &lt;- xgb.train(\n    params = list(objective = \"reg:squarederror\", eta = eta,\n                  max_depth = 3L, seed = SEED),\n    data = dtrain, nrounds = nrounds, verbose = 0)\n  rmse(valid_df$y, predict(fit, xgb.DMatrix(feature_matrix(valid_df))))\n}\n\nvalidation_curve_table &lt;- function(train_df, valid_df,\n                                   sizes = ENSEMBLE_SIZES) {\n  data.frame(\n    n_estimators = sizes,\n    rf_default = vapply(sizes, function(s)\n      rf_validation_rmse(train_df, valid_df, s), numeric(1)),\n    xgb_eta_030 = vapply(sizes, function(s)\n      xgb_validation_rmse(train_df, valid_df, s, 0.30), numeric(1)),\n    xgb_eta_005 = vapply(sizes, function(s)\n      xgb_validation_rmse(train_df, valid_df, s, 0.05), numeric(1))\n  )\n}\n\nfit_xgb_early_stopping &lt;- function(train_df, valid_df, eta = 0.15,\n                                   max_rounds = 500L, patience = 30L) {\n  dtrain &lt;- xgb.DMatrix(feature_matrix(train_df), label = train_df$y)\n  dvalid &lt;- xgb.DMatrix(feature_matrix(valid_df), label = valid_df$y)\n  fit &lt;- xgb.train(\n    params = list(objective = \"reg:squarederror\", eta = eta,\n                  max_depth = 3L, seed = SEED),\n    data = dtrain, nrounds = max_rounds,\n    evals = list(valid = dvalid),\n    early_stopping_rounds = patience, verbose = 0)\n  list(model = fit,\n       best_iteration = as.integer(xgb.attr(fit, \"best_iteration\")),\n       valid_rmse = rmse(valid_df$y, predict(fit, dvalid)))\n}\n\ntop_features &lt;- function(named_importance, k = 3L) {\n  names(sort(named_importance, decreasing = TRUE))[\n    seq_len(min(k, length(named_importance)))]\n}\n\nimportance_overlap &lt;- function(imp_a, imp_b, k = 3L) {\n  length(intersect(top_features(imp_a, k), top_features(imp_b, k)))\n}",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#line-by-line-explanation",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#line-by-line-explanation",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Line-by-line explanation",
+    "text": "Line-by-line explanation\n\n\n\n\n\n\nNoteWhat each part does\n\n\n\n\n\n\nmake_data — a single set.seed(seed) covers both runif (features) and rnorm (noise) because the calls happen in a fixed order; the signal mixes a sine, a pure interaction f2*f3, a square, and a linear term, while f6-f8 never enter — the importance ground truth.\nsplit_data — seeds with seed + 1L so the split permutation is not the same stream position as the data draw; negative indexing (-valid_idx) gives the complement without any overlap by construction.\nfeature_matrix — xgboost only accepts numeric matrices; dropping y by name (not position) keeps it safe if column order ever changes.\nrf_validation_rmse — ranger(y ~ ., ...) with only num.trees and seed set: the exercise is what defaults buy you. predict() on a ranger fit returns a list; the numbers live in $predictions.\nxgb_validation_rmse — xgb.train with an explicit params list; max_depth = 3 gives classic shallow weak learners and verbose = 0 keeps the console clean over 10 fits.\nvalidation_curve_table — vapply(..., numeric(1)) over the sizes for each column; vapply over sapply so a wrong return shape fails loudly.\nfit_xgb_early_stopping — evals = list(valid = dvalid) names the monitored set (the name appears in the evaluation log); early_stopping_rounds = 30 stops after 30 non-improving rounds and the best round is stored as a model attribute, retrieved with xgb.attr(fit, \"best_iteration\"). A later predict(fit, dvalid) automatically uses the best iteration, so the reported RMSE matches the log’s minimum.\ntop_features / importance_overlap — sort a named vector descending, take the first k names, count the intersection; min(k, length(...)) guards against xgboost dropping never-used features from its table.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#design-decisions",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#design-decisions",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Design decisions",
+    "text": "Design decisions\n\nOne fixed split, not CV. The lesson is about shapes of curves, not error bars; a single 80/20 split keeps every fit comparable and the runtime in seconds.\nxgb.train + xgb.DMatrix, never xgboost(data, label). The wrapper hides the watch-list, and constructing the DMatrix once per fit makes the train/valid roles explicit — same reason the Python page uses eval_set.\nranger at (near) defaults vs xgboost at two etas. The asymmetry is the point: the forest gets no tuning on purpose, so the table shows its worst case against boosting’s sensitivity. (seed and num.threads are set for reproducibility and polite CPU use, not accuracy.)\nRefit per ensemble size. O(sizes) redundant work, but each table cell is exactly “this model at this size”; total cost is still ~2 seconds.\nEarly stopping at eta 0.15, budget 500, patience 30 — chosen so the demo genuinely stops early (~iteration 360) rather than exhausting the budget, which is the behavior the section teaches.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#common-mistakes",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#common-mistakes",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Common mistakes",
+    "text": "Common mistakes\n\nUsing evals’ older name watchlist on xgboost R &gt;= 3.0 (or evals on an old 1.x install) — check names(formals(xgb.train)) when the error says the argument is unused.\nPassing a data.frame straight to xgb.DMatrix — it wants a numeric matrix; forgetting to drop y before as.matrix() silently leaks the label into the features and produces a suspiciously perfect RMSE.\nJudging boosting rounds on training RMSE (monotone by construction) instead of a held-out set.\nForgetting importance = \"impurity\" in the final ranger call and finding $variable.importance empty (ranger computes no importance by default).\nComparing the models at a single ensemble size instead of the whole curve — at 25 rounds eta 0.05 looks hopeless, at 400 it looks fine.\nExpecting f2 and f3 to top both importance lists: interaction credit is split between them, so the two models can legitimately disagree.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#alternative-solution",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#alternative-solution",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Alternative solution",
+    "text": "Alternative solution\n\n\n\n\n\n\nNoteAnother way to do it\n\n\n\n\n\nxgb.cv() replaces the manual split for choosing the round count: it runs k-fold CV internally with the same params, supports early_stopping_rounds, and returns the per-round CV RMSE in $evaluation_log, from which you take the best mean — more honest than a single validation set, at k times the cost. On the forest side, randomForest::randomForest() is the classic drop-in for ranger (same idea, slower on wide data), and ranger(..., importance = \"permutation\") gives a permutation importance that is more comparable to xgboost’s gain than impurity is. Prefer the CV variant when the data set is small enough that a single 20% validation split is noisy.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#extensions-and-harder-variants",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#extensions-and-harder-variants",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Extensions and harder variants",
+    "text": "Extensions and harder variants\n\nReplace the single split with xgb.cv() (and manual k-fold for ranger) and add standard errors to the table.\nSweep eta over {0.01, 0.05, 0.1, 0.3} with early stopping and plot best iteration vs eta — verify the roughly inverse relationship.\nAdd a strongly correlated duplicate of f1 and watch both importance rankings redistribute.\nRaise the noise sd from 1.5 to 4 and re-run: does boosting’s edge shrink when the signal-to-noise ratio drops?\nExtract attributes(fit)$evaluation_log from the early-stopping fit and plot validation RMSE by round — mark the best iteration and the patience window after it.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#review-questions",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#review-questions",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Review questions",
+    "text": "Review questions\nAnswer out loud before expanding.\n\n\n\n\n\n\nCautionQ1. Why does the RF column barely change from 25 to 400 trees while the xgboost columns change a lot?\n\n\n\n\n\nRF trees are i.i.d. draws averaged together: after a few dozen trees the average has essentially converged, so extra trees only shave a little variance. In boosting each round adds capacity — the ensemble is still moving toward (or past) the optimum — so validation RMSE depends strongly on nrounds until early stopping or overfitting intervenes.\n\n\n\n\n\n\n\n\n\nCautionQ2. What exactly does evals = list(valid = dvalid) do, and why is it required for early stopping?\n\n\n\n\n\nIt registers named data sets whose metric xgboost evaluates after every round into the evaluation log. Early stopping watches the last set in that list and stops when its metric has not improved for early_stopping_rounds rounds. Without evals there is no out-of-sample signal to watch — training loss never stalls — so early stopping has nothing to act on.\n\n\n\n\n\n\n\n\n\nCautionQ3. xgboost at eta 0.05 with 25 rounds has RMSE near 4.9 — overfitting or underfitting, and how do you tell?\n\n\n\n\n\nUnderfitting: 25 steps of size 0.05 have moved the model only a fraction of the way down the loss, so it is still close to predicting the mean (baseline RMSE about 6). The tell: both training and validation error are high and validation error keeps improving as rounds are added; an overfit model shows low training error with worsening validation error.\n\n\n\n\n\n\n\n\n\nCautionQ4. Why is the RMSE at the early-stopping best iteration a slightly optimistic estimate of out-of-sample error?\n\n\n\n\n\nThe validation set chose the stopping round: the reported value is the minimum over ~500 correlated evaluations on that same set — a winner’s-curse effect. Fine for model selection, biased for reporting; use a third untouched test set (or nested CV) for an honest number.\n\n\n\n\n\n\n\n\n\nCautionQ5. ranger reports importance for all 8 features but xgb.importance sometimes returns fewer rows. Why?\n\n\n\n\n\nxgb.importance only lists features that were actually used in at least one split; with shallow trees and early stopping, a pure-noise feature may never be chosen and simply has no row (importance exactly zero). ranger’s deep trees are grown to purity, so every feature — noise included — almost surely gets used somewhere and accumulates a small positive impurity score. The helper’s min(k, length(...)) guard exists precisely for this.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#personal-reflection",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#personal-reflection",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "Personal reflection",
+    "text": "Personal reflection\nWhat was hard? What would you do differently? Date your entries.",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
+    ]
+  },
+  {
+    "objectID": "practices/ml-003-forest-vs-xgboost/r.html#references-and-related-practices",
+    "href": "practices/ml-003-forest-vs-xgboost/r.html#references-and-related-practices",
+    "title": "ml-003 · Random forest vs gradient boosting — R",
+    "section": "References and related practices",
+    "text": "References and related practices\n\nconcepts — shared background for this practice\npython.qmd — the same exercise with sklearn + XGBRegressor\nml-001 (train/validation split) — prerequisite; the split logic here is the same idea\nml-002 (as-of price join) — sibling demo practice in this lab\nHastie, Tibshirani, Friedman, The Elements of Statistical Learning, ch. 10 (boosting) and ch. 15 (random forests)\n?xgb.train and ?ranger — the argument lists worth actually reading",
+    "crumbs": [
+      "Home",
+      "Practices",
+      "Ml 003 Forest Vs Xgboost",
+      "ml-003 · Random forest vs gradient boosting — R"
     ]
   }
 ]

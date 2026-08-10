@@ -2,18 +2,54 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url>
     <loc>https://muzhi-liu.com/practice-lab/review-queue.html</loc>
-    <lastmod>2026-08-10T21:21:24.880Z</lastmod>
+    <lastmod>2026-08-10T22:10:33.076Z</lastmod>
   </url>
   <url>
-    <loc>https://muzhi-liu.com/practice-lab/guide.html</loc>
-    <lastmod>2026-08-10T21:21:24.880Z</lastmod>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-003-forest-vs-xgboost/python.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
   </url>
   <url>
-    <loc>https://muzhi-liu.com/practice-lab/dashboard.html</loc>
-    <lastmod>2026-08-10T21:21:24.880Z</lastmod>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-002-asof-price-join/r.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-002-asof-price-join/concepts.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-001-train-validation-split/python.html</loc>
+    <lastmod>2026-08-10T22:10:33.074Z</lastmod>
   </url>
   <url>
     <loc>https://muzhi-liu.com/practice-lab/index.html</loc>
-    <lastmod>2026-08-10T21:21:24.880Z</lastmod>
+    <lastmod>2026-08-10T22:10:33.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/dashboard.html</loc>
+    <lastmod>2026-08-10T22:10:33.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/guide.html</loc>
+    <lastmod>2026-08-10T22:10:33.072Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-001-train-validation-split/concepts.html</loc>
+    <lastmod>2026-08-10T22:10:33.074Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-001-train-validation-split/r.html</loc>
+    <lastmod>2026-08-10T22:10:33.074Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-002-asof-price-join/python.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-003-forest-vs-xgboost/concepts.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
+  </url>
+  <url>
+    <loc>https://muzhi-liu.com/practice-lab/practices/ml-003-forest-vs-xgboost/r.html</loc>
+    <lastmod>2026-08-10T22:10:33.075Z</lastmod>
   </url>
 </urlset>
