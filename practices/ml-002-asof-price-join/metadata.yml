@@ -1,0 +1,22 @@
+# Practice metadata - validated by tools/validate_metadata.py.
+# Allowed values:
+#   status:     new | learning | review | mastered
+#   difficulty: 1-5      confidence: 1-5
+#   languages:  python | r | sql | conceptual
+# Dates are YYYY-MM-DD; last_reviewed/next_review may be null until the first
+# review is recorded with tools/review.py.
+id: ml-002
+title: "As-of joins: prices effective at order time"
+date_created: 2026-08-10
+date_updated: 2026-08-10
+topics: [data-wrangling, joins, time-series]
+languages: [python, r]
+difficulty: 3
+estimated_minutes: 45
+status: learning
+confidence: 2
+last_reviewed: null
+next_review: null
+source: "Synthetic demo exercise"
+prerequisites: []
+related_practices: []

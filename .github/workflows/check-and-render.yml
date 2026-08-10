@@ -35,7 +35,9 @@ jobs:
           cache: pip
 
       - name: Install Python dependencies
-        run: pip install -r requirements.txt
+        run: |
+          pip install -r requirements.txt
+          pip install -e .
 
       - name: Validate practice metadata
         run: python tools/validate_metadata.py
@@ -43,10 +45,10 @@ jobs:
       - name: Build dashboard data
         run: python tools/build_dashboard.py
 
-      - name: Run Python tests (exit 5 = no tests yet, fine for a fresh copy)
+      - name: Run Python tests (app + demo practice solutions)
         run: |
           set +e
-          python -m pytest practices -v --tb=short
+          python -m pytest -v --tb=short
           code=$?
           if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
 

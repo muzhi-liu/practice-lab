@@ -6,10 +6,29 @@ toc: true
 This page is the operating manual. The [README](https://github.com/muzhi-liu/practice-lab#readme)
 covers one-time installation; this page covers the daily loop.
 
-## The practice loop
+## The daily loop (local application)
 
-1. **Pick a practice** — from the [catalog](index.qmd), the
-   [dashboard](dashboard.qmd), or let the tools choose:
+1. **Launch**: `practice-lab start` (or the Desktop shortcut created by
+   `scripts/make_shortcut.ps1`). The dashboard opens in your browser at a
+   127.0.0.1 address — due reviews, in-progress work, weak areas, and every
+   practice as a card.
+2. **Pick**: click a due card (or **Random**), press **Start** /
+   **Re-practice**. A fresh attempt folder is created — earlier attempts are
+   never touched — and the working file opens in VS Code at the first TODO.
+3. **Work** in the attempt file; the canonical prompt with collapsed hints
+   and solution is right next to it.
+4. **Finish session**: back in the dashboard, record rating
+   (again/hard/good/easy), independence, hints used, confidence, time, the
+   main mistake and lesson. The review schedule and dashboard update
+   immediately.
+5. **Add questions** with the **+ Add question** button — Quick Add needs
+   only a title, the problem text, topics, and languages; the Advanced
+   section takes starter code, official solutions, tests, and attachments.
+   No terminal, no manual `_quarto.yml` editing.
+
+## The same loop from the terminal (still supported)
+
+1. **Pick a practice**:
 
    ```powershell
    python tools/review.py due       # what's scheduled for today

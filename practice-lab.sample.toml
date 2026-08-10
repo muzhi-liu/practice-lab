@@ -1,0 +1,21 @@
+# Practice Lab local configuration - SAMPLE.
+#
+# Copy this file to `.practice-lab.local.toml` (same folder) and edit it.
+# The real file is gitignored: it stays on your machine only.
+
+[content]
+# Absolute path to YOUR practice content, kept OUTSIDE this public repository
+# so your real practices, attempts, and progress can never be committed or
+# published by accident. The folder is created (with practices/ and
+# progress/) on first launch if it does not exist.
+#
+# private_root = "C:/Users/you/Documents/practice-content"     # Windows
+# private_root = "/Users/you/practice-content"                 # Mac
+
+[editor]
+# Command used to open attempts. "code" = VS Code CLI on PATH.
+# command = "code"
+
+[server]
+# 0 = pick a free localhost port automatically.
+# port = 0

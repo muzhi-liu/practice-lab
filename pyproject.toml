@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "practice-lab"
+version = "0.2.0"
+description = "Local-first practice application for R and Python exercises with spaced review"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.110,<1",
+    "uvicorn>=0.29,<1",
+    "jinja2>=3.1,<4",
+    "python-multipart>=0.0.9,<1",
+    "pyyaml>=6,<7",
+]
+
+[project.scripts]
+practice-lab = "practice_lab.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["practice_lab*"]
+
+[tool.setuptools.package-data]
+"practice_lab.webapp" = ["templates/*.html", "static/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "practices"]
+# importlib mode lets every practice ship a test_python_solution.py without
+# module-name collisions (no __init__.py files needed in practice folders).
+addopts = "--import-mode=importlib"

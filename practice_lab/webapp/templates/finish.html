@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Finish session · Practice Lab{% endblock %}
+{% block content %}
+<h1>Finish session — {{ ref.title }}</h1>
+<p class="muted">Attempt {{ attempt.attempt_id }} · started {{ attempt.started_at }}</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" class="addform"
+      action="/finish/{{ ref.root }}/{{ ref.dir }}/{{ attempt_dir }}">
+  <fieldset>
+    <legend>How did it go?</legend>
+    <div class="row">
+      <fieldset class="inline-fieldset"><legend>Rating *</legend>
+        {% for r in ["again", "hard", "good", "easy"] %}
+        <label class="check"><input type="radio" name="rating" value="{{ r }}"
+          {% if r == "good" %}checked{% endif %}> {{ r }}</label>
+        {% endfor %}
+      </fieldset>
+      <fieldset class="inline-fieldset"><legend>Independence *</legend>
+        {% for lvl in independence_levels %}
+        <label class="check"><input type="radio" name="solved_independently"
+          value="{{ lvl }}" {% if loop.first %}checked{% endif %}> {{ lvl.replace("-", " ") }}</label>
+        {% endfor %}
+      </fieldset>
+    </div>
+    <div class="row">
+      <label>Hints used <input type="number" name="hints_used" value="0" min="0" max="10"></label>
+      <label>Confidence (1-5)
+        <select name="confidence">{% for c in [1,2,3,4,5] %}<option {% if c == 3 %}selected{% endif %}>{{ c }}</option>{% endfor %}</select>
+      </label>
+      <label>Time spent (minutes) <input type="number" name="time_spent_minutes" value="30" min="0" max="600"></label>
+      <label class="check"><input type="checkbox" name="solution_opened"> I opened the official solution</label>
+    </div>
+    <fieldset class="inline-fieldset"><legend>Mistake categories</legend>
+      {% for c in mistake_categories %}
+      <label class="check"><input type="checkbox" name="mistake_categories" value="{{ c }}"> {{ c }}</label>
+      {% endfor %}
+    </fieldset>
+    <label>Main mistake <textarea name="mistake" rows="2"
+      placeholder="What went wrong, concretely?"></textarea></label>
+    <label>Main lesson <textarea name="lesson" rows="2"
+      placeholder="What will you do differently next time?"></textarea></label>
+    <label>Notes (optional) <textarea name="notes" rows="2"></textarea></label>
+  </fieldset>
+  <div class="actions">
+    <button class="btn-accent" type="submit">Record and schedule review</button>
+    <a class="btn-plain" href="/practice/{{ ref.root }}/{{ ref.dir }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

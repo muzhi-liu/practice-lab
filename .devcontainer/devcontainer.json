@@ -1,0 +1,14 @@
+{
+  "name": "practice-lab-demo",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
+  "postCreateCommand": "pip install -r requirements.txt && pip install -e .",
+  "customizations": {
+    "vscode": {
+      "extensions": ["quarto.quarto", "ms-python.python"]
+    }
+  },
+  "forwardPorts": [8000],
+  "remoteEnv": {
+    "PRACTICE_LAB_CODESPACE": "1"
+  }
+}

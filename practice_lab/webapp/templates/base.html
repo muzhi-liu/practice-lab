@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Practice Lab{% endblock %}</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/">Practice&nbsp;Lab</a>
+    <nav>
+      <a href="/">Dashboard</a>
+      <a href="/add" class="btn-accent">+ Add question</a>
+      <a href="/random">Random</a>
+    </nav>
+    <span class="roots">
+      {% for root in config.roots %}<span class="pill pill-{{ root.key }}">{{ root.label }}</span>{% endfor %}
+    </span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer>
+    <p>Local only (127.0.0.1) · plain files on your disk · nothing leaves this machine.</p>
+  </footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>

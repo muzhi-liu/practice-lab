@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Attempt started · Practice Lab{% endblock %}
+{% block content %}
+<h1>Attempt {{ attempt.attempt_id }} started</h1>
+<p><strong>{{ ref.title }}</strong> · {{ attempt.language }} ·
+   started {{ attempt.started_at }}</p>
+
+{% if editor.launched %}
+  <p class="ok">Opened in your editor ({{ config.editor_command }}). The file
+  starts at the first TODO. When you are done, come back and finish the
+  session.</p>
+{% else %}
+  <div class="panel warn">
+    <h2>Editor not available</h2>
+    <p>{{ editor.error }}</p>
+    <p>Open the attempt yourself:</p>
+    <p class="mono" id="attempt-path">{{ attempt.work_file }}</p>
+    <p>
+      <button class="btn-sm" data-copy="{{ attempt.work_file }}">Copy path</button>
+      <button class="btn-sm" data-copy="{{ command_str }}">Copy command</button>
+    </p>
+    <p class="muted">Or open the practice folder in your file manager:
+       <span class="mono">{{ ref.path }}</span>
+       <button class="btn-sm" data-copy="{{ ref.path }}">Copy folder</button></p>
+  </div>
+{% endif %}
+
+<p>
+  <a class="btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ attempt.attempt_dir }}">Finish session…</a>
+  <a class="btn-plain" href="/practice/{{ ref.root }}/{{ ref.dir }}">View history</a>
+  <a class="btn-plain" href="/">Back to dashboard</a>
+</p>
+{% endblock %}

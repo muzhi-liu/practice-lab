@@ -54,7 +54,9 @@ def main() -> int:
     # pytest exit code 5 means "no tests collected" - normal for a fresh
     # template copy with an empty practices/ folder, so treat it as a pass.
     print("\n=== python tests (pytest) ===")
-    proc = subprocess.run([sys.executable, "-m", "pytest", "practices",
+    # No path argument: pyproject testpaths covers tests/ (the app) AND
+    # practices/ (official demo solutions).
+    proc = subprocess.run([sys.executable, "-m", "pytest",
                            "-v", "--tb=short"], cwd=REPO_ROOT)
     if proc.returncode == 5:
         RESULTS.append(("python tests (pytest)", "PASS",

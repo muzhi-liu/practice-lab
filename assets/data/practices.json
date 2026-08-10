@@ -1,3 +1,77 @@
 {
-  "practices": []
+  "practices": [
+    {
+      "id": "ml-001",
+      "title": "Train/validation/test splitting done right",
+      "dir": "ml-001-train-validation-split",
+      "topics": [
+        "machine-learning",
+        "validation"
+      ],
+      "languages": [
+        "python",
+        "r"
+      ],
+      "difficulty": 2,
+      "estimated_minutes": 60,
+      "status": "review",
+      "confidence": 3,
+      "date_created": "2026-08-10",
+      "date_updated": "2026-08-10",
+      "pages": {
+        "concepts": "practices/ml-001-train-validation-split/concepts.html",
+        "python": "practices/ml-001-train-validation-split/python.html",
+        "r": "practices/ml-001-train-validation-split/r.html"
+      }
+    },
+    {
+      "id": "ml-002",
+      "title": "As-of joins: prices effective at order time",
+      "dir": "ml-002-asof-price-join",
+      "topics": [
+        "data-wrangling",
+        "joins",
+        "time-series"
+      ],
+      "languages": [
+        "python",
+        "r"
+      ],
+      "difficulty": 3,
+      "estimated_minutes": 45,
+      "status": "learning",
+      "confidence": 2,
+      "date_created": "2026-08-10",
+      "date_updated": "2026-08-10",
+      "pages": {
+        "concepts": "practices/ml-002-asof-price-join/concepts.html",
+        "python": "practices/ml-002-asof-price-join/python.html",
+        "r": "practices/ml-002-asof-price-join/r.html"
+      }
+    },
+    {
+      "id": "ml-003",
+      "title": "Random forest vs gradient boosting: when and why",
+      "dir": "ml-003-forest-vs-xgboost",
+      "topics": [
+        "machine-learning",
+        "tree-models"
+      ],
+      "languages": [
+        "python",
+        "r"
+      ],
+      "difficulty": 3,
+      "estimated_minutes": 60,
+      "status": "new",
+      "confidence": 1,
+      "date_created": "2026-08-10",
+      "date_updated": "2026-08-10",
+      "pages": {
+        "concepts": "practices/ml-003-forest-vs-xgboost/concepts.html",
+        "python": "practices/ml-003-forest-vs-xgboost/python.html",
+        "r": "practices/ml-003-forest-vs-xgboost/r.html"
+      }
+    }
+  ]
 }

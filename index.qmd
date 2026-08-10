@@ -4,20 +4,29 @@ subtitle: "A local-first system for practicing R and Python, with structured rec
 toc: false
 ---
 
+::: {.callout-important appearance="simple" icon=false}
+**This site is a demo.** The three practices below are synthetic teaching
+examples with fabricated progress data, published so you can see how the
+system works. Real practicing happens in the **local application** —
+`practice-lab start` — on your own machine, with your own content folder.
+:::
+
 ::: {.callout-note appearance="simple" icon=false}
 **What this is.** An interface I built for practicing R and Python and
-keeping structured, versioned records of my own exercises. It organizes
-executable practice documents, self-testing with collapsed hints and
-solutions, spaced review, and automated checks around established tools —
-[Quarto](https://quarto.org), Jupyter/knitr cells, and Git. Everything is
-plain text and runs entirely on your own machine: no accounts, no database,
-no cloud service.
+keeping structured, versioned records of my own exercises: executable
+practice documents, self-testing with collapsed hints and solutions,
+per-session mistake/lesson tracking, spaced review, and a local dashboard —
+organized around [Quarto](https://quarto.org), Git, and a small FastAPI app
+that binds only to 127.0.0.1. No accounts, no database, no cloud service.
 
-**Your data stays yours.** This site is static documentation — it collects
-nothing. If you copy the repository to practice with it, your attempts, your
-practice files, and your review history live only in *your* copy, on your
-computer (or your own GitHub account if you choose to push). Nothing is ever
-transmitted to me.
+**Your data stays yours.** This site is static — it collects nothing. If you
+copy the repository to practice with it, your attempts, practices, and
+review history live only in *your* copy, in a private folder the public
+build cannot read. Nothing is ever transmitted to me.
+
+<a class="btn-accent" style="display:inline-block;background:#1e293b;color:#fff;padding:0.4rem 0.9rem;border-radius:6px;text-decoration:none"
+   href="https://codespaces.new/muzhi-liu/practice-lab">Open in GitHub Codespaces</a>
+<span class="muted">— runs the demo practices in your browser, no local setup.</span>
 :::
 
 ## How it works
@@ -78,5 +87,5 @@ confidence levels once practices exist.
 <script>window.addEventListener('DOMContentLoaded', () => CPL.renderCatalog('assets/data/practices.json'));</script>
 ```
 
-*(This public copy ships empty by design — the catalog fills up with whatever
-you create in your own copy.)*
+*(Demo examples only — in your own copy this catalog fills with whatever you
+create, and the local dashboard adds attempts, mistakes, and due dates.)*

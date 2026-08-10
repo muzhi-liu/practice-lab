@@ -1,119 +1,121 @@
 # Practice Lab
 
-A local-first system for practicing **R and Python** with executable
-documents, self-testing pages, and structured record keeping — built on
-[Quarto](https://quarto.org), Jupyter/knitr cells, and Git. No accounts, no
-database, no cloud service: everything is plain text and runs on your own
-machine.
+A **local-first practice application** for R and Python: executable practice
+documents, self-testing pages with collapsed solutions, per-session mistake
+and lesson tracking, and spaced review — organized around Quarto, Git, and a
+small FastAPI dashboard that runs only on your machine.
 
-Documentation site: **<https://muzhi-liu.com/practice-lab/>**
+Public demo site: **<https://muzhi-liu.com/practice-lab/>** ·
 Built by [Muzhi Liu](https://muzhi-liu.com) with
 [Claude Code](https://claude.com/claude-code).
 
-This repository is a **template**: it ships with the complete system and an
-*empty* practice catalog. Click **Use this template** (or clone) to start
-your own practice log. Everything you then create — practices, attempts,
-review history — lives only in your copy. Nothing is transmitted to the
-template's author.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/muzhi-liu/practice-lab)
 
-## What the system gives you
+## The three layers (read this first)
 
-- **Executable practice documents** (`.qmd`): problem statement, your-attempt
-  cells you run interactively in Positron/VS Code, hints and official
-  solutions **collapsed by default**, explanations, and review questions.
-- **A generator** that scaffolds a new practice with valid metadata:
-  `python tools/new_practice.py --title "..." --topics ... --languages python,r --difficulty 2`
-- **A spaced-review scheduler** (`python tools/review.py due|random|show|complete`)
-  storing plain YAML in `progress/progress.yml` — four ratings, transparent
-  arithmetic (documented on the Review Queue page), no hidden ease factors.
-- **A dashboard and searchable website** rendered by Quarto from your files.
-- **Automated checks** (`scripts/check.ps1` / `python tools/check_all.py`):
-  metadata validation, pytest, testthat, and a full site render.
+| Layer | What it is | Where it lives |
+|---|---|---|
+| **Public demo site** | A static Quarto website with three synthetic example practices. Read-only; clearly labeled as a demo. | GitHub Pages, built by CI from this repo's `practices/` |
+| **Local application** | `practice-lab start` — a dashboard on 127.0.0.1 for adding questions, launching attempts in VS Code, recording mistakes, and scheduling reviews. | Your machine only; never exposed to the network |
+| **Private content** | Your real practices, attempts, and progress. | A folder **outside** this repo, set in `.practice-lab.local.toml` (gitignored). The public build cannot read it. |
 
-```text
-practice-lab/
-  _quarto.yml  index.qmd  dashboard.qmd  review-queue.qmd  guide.qmd
-  practices/               # your practices go here (ships empty)
-  templates/               # what new_practice.py copies
-  tools/                   # new_practice, review, validate_metadata,
-                           # build_dashboard, check_all, run_r_tests.R
-  progress/progress.yml    # your spaced-review state (yours alone)
-  scripts/                 # setup / preview / check (PowerShell + bash)
-  .github/workflows/check-and-render.yml
+## Quick start (Windows PowerShell)
+
+```powershell
+# one-time
+git clone https://github.com/muzhi-liu/practice-lab.git   # or "Use this template" first
+cd practice-lab
+.\scripts\setup.ps1                       # venv + dependencies + package install
+
+# configure your private content folder (recommended)
+Copy-Item practice-lab.sample.toml .practice-lab.local.toml
+notepad .practice-lab.local.toml          # set [content].private_root
+
+# daily
+.\.venv\Scripts\practice-lab.exe start    # or: python -m practice_lab.cli start
 ```
 
-## Windows setup (PowerShell), step by step
+`practice-lab start` opens the dashboard in your browser. From there:
+**Add question** (no terminal needed) → **Create and start** (opens a fresh
+attempt in VS Code at the first TODO) → work → **Finish session** (rating,
+mistakes, lesson, confidence, time) → the due queue and dashboard update
+immediately.
 
-1. **Install prerequisites** (one-time):
+Optional: `.\scripts\make_shortcut.ps1` puts a **Practice Lab** shortcut on
+your Desktop and Start Menu so daily launch is a double-click.
 
-   ```powershell
-   winget install Posit.Quarto        # Quarto CLI
-   winget install Python.Python.3.12  # if 'py --version' fails
-   # R 4.4+ from https://cran.r-project.org (optional but recommended)
-   # Positron from https://positron.posit.co (or VS Code + Quarto extension)
-   ```
+Mac/Linux: `bash scripts/setup.sh`, then `./.venv/bin/practice-lab start`.
 
-   Open a **new** terminal afterwards and check: `quarto --version`,
-   `py --version`, `Rscript --version`.
+## How attempts work
 
-2. **Get your copy**: click *Use this template* on GitHub, then
+Starting a practice never touches your old work. Each session gets a fresh
+folder:
 
-   ```powershell
-   git clone https://github.com/<your-username>/<your-repo>.git
-   cd <your-repo>
-   .\scripts\setup.ps1
-   ```
+```text
+<practice>/attempts/001-20260810-091500/
+  attempt.yml     # started/finished, rating, confidence, hints, time,
+                  # mistake categories, mistake, lesson, notes
+  attempt.qmd     # your clean working file (runnable Quarto cells)
+```
 
-   `setup.ps1` creates `.venv`, installs `requirements.txt`, installs any
-   missing R packages, and builds the dashboard data. If PowerShell refuses
-   to run scripts: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+The history page shows every attempt with dates, durations, ratings,
+mistakes, lessons, and your improvement across attempts. Re-practice always
+creates attempt N+1.
 
-3. **Open the folder in Positron**, select the interpreter
-   `.venv\Scripts\python.exe`, and you are ready.
+## The pieces
 
-4. **Preview the site**: `.\scripts\preview.ps1`
+```text
+practice_lab/            # the Python package (service layer + web app)
+  config.py  paths.py  schema.py  catalog.py  creation.py
+  attempts.py  reviewing.py  editor.py  cli.py
+  webapp/                # FastAPI + Jinja templates + one small JS file
+practices/               # PUBLIC demo practices (synthetic only)
+templates/               # scaffolding used by the Add form and CLI generator
+tools/                   # CLI wrappers over the same service layer
+progress/progress.yml    # demo progress (fabricated, for the public site)
+scripts/                 # setup / preview / check / make_shortcut
+docs: ARCHITECTURE.md, PRIVACY.md
+```
 
-5. **Run all checks**: `.\scripts\check.ps1` (add `-NoRender` for the fast
-   version)
+CLI equivalents remain for everything: `tools/new_practice.py`,
+`tools/review.py due|random|show|complete`, `tools/validate_metadata.py`,
+`tools/check_all.py`. CLI and web routes call the same functions, so they
+can never disagree.
 
-6. **Create your first practice**:
+## Privacy, concretely
 
-   ```powershell
-   .\.venv\Scripts\python.exe tools\new_practice.py --title "My first practice" `
-     --topics statistics --languages python,r --difficulty 2
-   ```
+- The app binds to **127.0.0.1 only** — nothing on your network can reach it.
+- Your practices/attempts/progress live in your private folder; the public
+  build pipeline (`tools/build_dashboard.py`, the Quarto render, CI) reads
+  **only** this repo's `practices/` — enforced by code and covered by a test
+  (`tests/test_webapp_and_separation.py::test_public_build_never_reads_private_root`).
+- `.practice-lab.local.toml` (your config) is gitignored; `attempts/` folders
+  are gitignored; nothing phones home. Details: [PRIVACY.md](PRIVACY.md).
 
-7. **Record a review**:
+## Editor integration
 
-   ```powershell
-   .\.venv\Scripts\python.exe tools\review.py complete <id> --rating good
-   ```
+Start/Re-practice opens the attempt with the VS Code CLI
+(`code --reuse-window <practice-folder> --goto <attempt-file>:<first-TODO>`),
+launched as an argument list (never through a shell). Set a different editor
+in `.practice-lab.local.toml` (`[editor] command = "..."`). If the editor
+command is missing, the app shows the file path with Copy-Path/Copy-Command
+buttons instead of failing.
 
-Mac: `bash scripts/setup.sh`, `bash scripts/preview.sh`,
-`./.venv/bin/python tools/check_all.py`.
+## Checks
 
-## The R environment
+```powershell
+.\scripts\check.ps1        # metadata + ALL pytest suites + testthat + render
+.\.venv\Scripts\python.exe -m pytest tests -q    # just the app tests
+```
 
-`scripts/setup.ps1` installs the commonly needed packages (dplyr, readr,
-tidyr, lubridate, ranger, pROC, xgboost, testthat, yaml, knitr) into your
-user library once; practice pages then only call `library()`. For
-bit-for-bit R reproducibility, run `renv::init()` in your copy and commit
-the lock file — nothing here conflicts with renv.
+CI (`.github/workflows/check-and-render.yml`) runs metadata validation, the
+full pytest suite (app + demo practices), renders the site, and deploys to
+GitHub Pages. **Honest limitation:** R tests still run locally only; the
+workflow file's header documents the exact recipe to add them to CI.
 
-## Publishing your copy (optional)
+## The public demo
 
-Local preview never requires publishing. If you want your own public site:
-push to `main` — `.github/workflows/check-and-render.yml` validates metadata,
-runs pytest, renders the site, and deploys `_site/` to `gh-pages`; then set
-*Settings → Pages → Deploy from a branch → gh-pages*. Keep your review
-history private by adding `progress/progress.yml` to `.gitignore` first if
-you wish.
-
-## Honest limitations
-
-- R **tests** do not run in CI (R is installed there only so Quarto can
-  render `r.qmd` pages). The exact recipe to add them is at the top of the
-  workflow file. Locally, `scripts/check.ps1` runs them whenever R is
-  installed.
-- With an empty `practices/` folder, pytest reports "no tests collected" —
-  the check suite treats that as a pass and says so.
+The three practices under `practices/` (train/validation/test splitting,
+as-of price joins, random forest vs XGBoost) are synthetic teaching examples
+with fabricated progress data so the public site demonstrates the system.
+They are not anyone's real practice history.

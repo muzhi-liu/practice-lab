@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}{{ ref.title }} · Practice Lab{% endblock %}
+{% block content %}
+<h1>{{ ref.id }} · {{ ref.title }}</h1>
+<p class="tags">
+  {% for t in ref.topics %}<span class="tag">{{ t }}</span>{% endfor %}
+  {% for l in ref.languages %}<span class="tag tag-lang">{{ l }}</span>{% endfor %}
+  <span class="tag">difficulty {{ ref.difficulty }}</span>
+  <span class="tag tag-{{ ref.status }}">{{ ref.status }}</span>
+  <span class="pill pill-{{ ref.root }}">{{ ref.root_label }}</span>
+</p>
+
+<p>
+  {% if not ref.open_attempt %}
+  <form method="post" action="/start/{{ ref.root }}/{{ ref.dir }}" class="inline">
+    {% if ref.languages | length > 1 %}
+      <select name="language">{% for l in ref.languages %}{% if l in ["python","r"] %}<option>{{ l }}</option>{% endif %}{% endfor %}</select>
+    {% else %}<input type="hidden" name="language" value="{{ ref.languages[0] if ref.languages else 'python' }}">{% endif %}
+    <button class="btn-accent" type="submit">{{ "Re-practice" if ref.attempt_count else "Start" }}</button>
+  </form>
+  {% else %}
+    <a class="btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ ref.open_attempt.attempt_dir }}">Finish open session</a>
+  {% endif %}
+  <button class="btn-plain" data-copy="{{ ref.path }}">Copy folder path</button>
+  <span class="muted">Prompt &amp; notes: open <span class="mono">{{ ref.path }}</span> in your editor.</span>
+</p>
+
+{% if improvement %}
+<div class="panel">
+  <h2>Improvement</h2>
+  <p>Across {{ ref.attempt_count }} attempts: confidence
+    {{ improvement.first.confidence }} → {{ improvement.last.confidence }}
+    ({{ "+" if improvement.confidence_delta >= 0 }}{{ improvement.confidence_delta }}),
+    time {{ improvement.first.time_spent_minutes }} → {{ improvement.last.time_spent_minutes }} min
+    ({{ "+" if improvement.time_delta >= 0 }}{{ improvement.time_delta }} min).</p>
+</div>
+{% endif %}
+
+<h2>Attempts ({{ attempts | length }})</h2>
+{% for a in attempts | reverse %}
+<article class="panel attempt">
+  <header>
+    <strong>{{ a.attempt_id }}</strong> · {{ a.language }}
+    · started {{ a.started_at }}
+    {% if a.completed_at %} · finished {{ a.completed_at }}
+      · {{ a.time_spent_minutes }} min
+      · rating <span class="tag">{{ a.rating }}</span>
+      · confidence {{ a.confidence }}/5
+      · {{ a.solved_independently }}
+      {% if a.hints_used %} · {{ a.hints_used }} hint(s){% endif %}
+      {% if a.solution_opened %} · <span class="tag tag-warn">solution opened</span>{% endif %}
+    {% else %}
+      · <em>in progress</em>
+      <a class="btn-sm btn-accent" href="/finish/{{ ref.root }}/{{ ref.dir }}/{{ a.attempt_dir }}">Finish</a>
+    {% endif %}
+  </header>
+  {% if a.mistake_categories %}
+    <p class="tags">{% for c in a.mistake_categories %}<span class="tag tag-warn">{{ c }}</span>{% endfor %}</p>
+  {% endif %}
+  {% if a.mistake %}<p><strong>Mistake:</strong> {{ a.mistake }}</p>{% endif %}
+  {% if a.lesson %}<p><strong>Lesson:</strong> {{ a.lesson }}</p>{% endif %}
+  {% if a.notes %}<p class="muted">{{ a.notes }}</p>{% endif %}
+  <p class="mono muted">{{ a.attempt_path }}
+     <button class="btn-sm" data-copy="{{ a.attempt_path }}">Copy path</button></p>
+</article>
+{% else %}
+<p class="muted">No attempts yet - press Start.</p>
+{% endfor %}
+{% endblock %}

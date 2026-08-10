@@ -27,3 +27,12 @@ Thumbs.db
 # progress/progress.yml
 
 **/*.quarto_ipynb
+
+# Local app: personal config, server port marker, package build artifacts
+.practice-lab.local.toml
+.practice-lab.port
+*.egg-info/
+build/
+
+# Attempts are personal practice sessions - never published
+practices/**/attempts/

@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Add question · Practice Lab{% endblock %}
+{% block content %}
+<h1>Add a question</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+
+<form method="post" action="/add" enctype="multipart/form-data" class="addform">
+  <fieldset>
+    <legend>Quick add</legend>
+    <label>Title *
+      <input name="title" required maxlength="120" placeholder="e.g. Grouped summaries with dplyr">
+    </label>
+    <label>Problem (Markdown) *
+      <textarea name="problem_text" rows="6" required
+        placeholder="State the task: inputs, what to produce, how you'll know it's right."></textarea>
+    </label>
+    <div class="row">
+      <label>Topics * <span class="muted">(comma-separated)</span>
+        <input name="topics" required placeholder="statistics, regression">
+      </label>
+      <fieldset class="inline-fieldset"><legend>Languages *</legend>
+        <label class="check"><input type="checkbox" name="languages" value="python" checked> Python</label>
+        <label class="check"><input type="checkbox" name="languages" value="r"> R</label>
+      </fieldset>
+    </div>
+    <label>Attachments <span class="muted">(images, PDF, CSV, scripts, notebooks — drag &amp; drop or browse)</span>
+      <input type="file" name="attachments" multiple id="attachments"
+             accept=".png,.jpg,.jpeg,.gif,.svg,.webp,.pdf,.csv,.tsv,.txt,.md,.json,.yml,.yaml,.py,.r,.sql,.ipynb,.qmd,.parquet">
+    </label>
+  </fieldset>
+
+  <details class="advanced">
+    <summary>Advanced fields (optional)</summary>
+    <div class="row">
+      <label>Difficulty
+        <select name="difficulty">{% for d in [1,2,3,4,5] %}<option {% if d == 2 %}selected{% endif %}>{{ d }}</option>{% endfor %}</select>
+      </label>
+      <label>Estimated minutes <input type="number" name="estimated_minutes" value="60" min="5" max="600"></label>
+      <label>Source <input name="source" placeholder="book, course, paper, own idea"></label>
+      <label>Prerequisites <span class="muted">(ids, comma-separated)</span>
+        <input name="prerequisites" placeholder="stat-001"></label>
+    </div>
+    <label>Learning objectives (Markdown list)
+      <textarea name="learning_objectives" rows="3" placeholder="- objective 1&#10;- objective 2"></textarea></label>
+    <label>Starter code
+      <textarea name="starter_code" rows="4" class="mono" placeholder="# given to you in the attempt cell"></textarea></label>
+    <label>Official solution <span class="muted">(saved to solutions/, not shown in the attempt)</span>
+      <textarea name="official_solution" rows="6" class="mono"></textarea></label>
+    <label>Tests <span class="muted">(saved to tests/)</span>
+      <textarea name="tests_code" rows="4" class="mono"></textarea></label>
+    <label>Expected output
+      <textarea name="expected_output" rows="3" class="mono"></textarea></label>
+    <label>Review questions (Markdown)
+      <textarea name="review_questions" rows="3"></textarea></label>
+  </details>
+
+  <div class="actions">
+    <button class="btn-accent" type="submit" name="action" value="start">Create and start</button>
+    <button type="submit" name="action" value="inbox">Save to inbox</button>
+  </div>
+  <p class="muted">New questions are created in
+    {% if config.private_root %}your private practice folder
+    ({{ config.private_root.path }}){% else %}this repository's practices/
+    folder (configure a private root in .practice-lab.local.toml to keep your
+    real practices outside the public repo){% endif %}.</p>
+</form>
+{% endblock %}

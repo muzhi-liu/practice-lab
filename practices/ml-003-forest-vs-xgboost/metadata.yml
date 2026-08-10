@@ -1,0 +1,22 @@
+# Practice metadata - validated by tools/validate_metadata.py.
+# Allowed values:
+#   status:     new | learning | review | mastered
+#   difficulty: 1-5      confidence: 1-5
+#   languages:  python | r | sql | conceptual
+# Dates are YYYY-MM-DD; last_reviewed/next_review may be null until the first
+# review is recorded with tools/review.py.
+id: ml-003
+title: "Random forest vs gradient boosting: when and why"
+date_created: 2026-08-10
+date_updated: 2026-08-10
+topics: [machine-learning, tree-models]
+languages: [python, r]
+difficulty: 3
+estimated_minutes: 60
+status: new
+confidence: 1
+last_reviewed: null
+next_review: null
+source: "Synthetic demo exercise"
+prerequisites: [ml-001]
+related_practices: [ml-002]

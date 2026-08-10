@@ -16,7 +16,9 @@ if (-not (Test-Path ".venv")) {
 }
 & .\.venv\Scripts\python.exe -m pip install --quiet --upgrade pip
 & .\.venv\Scripts\python.exe -m pip install --quiet -r requirements.txt
+& .\.venv\Scripts\python.exe -m pip install --quiet -e .
 Write-Host "   .venv ready. Activate with: .\.venv\Scripts\Activate.ps1"
+Write-Host "   Launch the app with: .\.venv\Scripts\practice-lab.exe start"
 
 Write-Host "== 2/4 Quarto ==" -ForegroundColor Cyan
 if (Get-Command quarto -ErrorAction SilentlyContinue) {

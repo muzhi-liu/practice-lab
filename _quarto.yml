@@ -5,6 +5,7 @@ project:
     - "*.qmd"
     - "practices/**/*.qmd"
     - "!templates/"
+    - "!practices/**/attempts/"
   resources:
     - "assets/data/*.json"
 
@@ -45,12 +46,10 @@ website:
       - dashboard.qmd
       - review-queue.qmd
       - guide.qmd
-      # Practices you create appear here: add a section per practice, e.g.
-      # - section: "Practices"
-      #   contents:
-      #     - practices/<id>-<slug>/concepts.qmd
-      #     - practices/<id>-<slug>/python.qmd
-      #     - practices/<id>-<slug>/r.qmd
+      # Practices are picked up automatically - no manual editing needed.
+      - section: "Practices"
+        contents:
+          - auto: "practices/*/*.qmd"
   page-footer:
     left: "Practice Lab — built by Muzhi Liu with [Quarto](https://quarto.org) and [Claude Code](https://claude.com/claude-code)."
     right: "[Source](https://github.com/muzhi-liu/practice-lab)"
