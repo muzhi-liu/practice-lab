@@ -124,3 +124,48 @@ def test_public_build_never_reads_private_root(tmp_path):
         # regenerate public data from the demo root alone
         subprocess.run([sys.executable, str(REPO / "tools" / "build_dashboard.py")],
                        cwd=REPO, capture_output=True)
+
+
+def test_rejected_finish_never_advances_the_schedule(client, config):
+    """Regression: a 400 finish (double-submit or invalid value) must leave
+    progress.yml untouched - no doubled intervals, no duplicate history."""
+    from practice_lab.reviewing import load_progress
+
+    client.post("/add", data={
+        "title": "Schedule guard", "problem_text": "x", "topics": "statistics",
+        "languages": ["python"], "action": "start"}, follow_redirects=True)
+    ref = next(r for r in catalog.load_all(config) if r["title"] == "Schedule guard")
+    attempt_dir = ref["open_attempt"]["attempt_dir"]
+    good = {"rating": "good", "solved_independently": "independent",
+            "hints_used": "0", "confidence": "4", "time_spent_minutes": "10",
+            "mistake": "", "lesson": ""}
+
+    assert client.post(f"/finish/{ref['root']}/{ref['dir']}/{attempt_dir}",
+                       data=good, follow_redirects=False).status_code == 303
+    entry = load_progress(config.private_root)["practices"][ref["id"]]
+    assert entry["interval_days"] == 7 and len(entry["history"]) == 1
+
+    # double-submit -> 400, schedule unchanged
+    assert client.post(f"/finish/{ref['root']}/{ref['dir']}/{attempt_dir}",
+                       data=good).status_code == 400
+    entry = load_progress(config.private_root)["practices"][ref["id"]]
+    assert entry["interval_days"] == 7 and len(entry["history"]) == 1
+
+    # new attempt finished with an invalid confidence -> 400, schedule unchanged
+    client.post(f"/start/{ref['root']}/{ref['dir']}",
+                data={"language": "python"}, follow_redirects=True)
+    ref = next(r for r in catalog.load_all(config) if r["title"] == "Schedule guard")
+    bad = dict(good, confidence="9")
+    assert client.post(
+        f"/finish/{ref['root']}/{ref['dir']}/{ref['open_attempt']['attempt_dir']}",
+        data=bad).status_code == 400
+    entry = load_progress(config.private_root)["practices"][ref["id"]]
+    assert entry["interval_days"] == 7 and len(entry["history"]) == 1
+
+
+def test_unknown_practice_or_root_returns_404_not_500(client):
+    assert client.get("/practice/demo/no-such-practice").status_code == 404
+    assert client.get("/practice/nosuchroot/anything").status_code == 404
+    assert client.get("/start/demo/no-such-practice").status_code == 404
+    assert client.get(
+        "/finish/demo/ml-001-train-validation-split/999-bogus").status_code == 404

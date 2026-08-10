@@ -17,7 +17,7 @@ from fastapi.templating import Jinja2Templates
 
 from .. import attempts as attempts_svc
 from .. import catalog, creation, editor, reviewing
-from ..config import Config, load_config
+from ..config import Config, ConfigError, load_config
 from ..paths import UnsafePathError, ensure_inside
 from ..schema import MISTAKE_CATEGORIES
 
@@ -40,6 +40,15 @@ def create_app(config: Config | None = None) -> FastAPI:
     @app.exception_handler(UnsafePathError)
     async def _unsafe(request: Request, exc: UnsafePathError):
         return HTMLResponse(f"<h1>Blocked</h1><p>{exc}</p>", status_code=400)
+
+    # Stale bookmarks or renamed folders should be a 404 page, not a crash.
+    @app.exception_handler(KeyError)
+    @app.exception_handler(FileNotFoundError)
+    @app.exception_handler(ConfigError)
+    async def _not_found(request: Request, exc: Exception):
+        return HTMLResponse(
+            f"<h1>Not found</h1><p>{exc}</p>"
+            '<p><a href="/">Back to the dashboard</a></p>', status_code=404)
 
     @app.get("/api/ping")
     def ping() -> dict:
@@ -185,7 +194,18 @@ def create_app(config: Config | None = None) -> FastAPI:
         form = await request.form()
         try:
             rating = str(form.get("rating", ""))
-            entry = reviewing.record_review(root, ref["id"], rating)
+            if rating not in reviewing.RATING_RULES:
+                raise ValueError(
+                    f"rating must be one of {sorted(reviewing.RATING_RULES)}")
+            # Compute the schedule WITHOUT writing progress yet: finish_attempt
+            # runs all form validation first, so a rejected form can never
+            # advance the review schedule (or double-count on a re-submit).
+            progress = reviewing.load_progress(root)
+            prev = int(progress["practices"].get(ref["id"], {})
+                       .get("interval_days") or 0)
+            interval = reviewing.next_interval(rating, prev)
+            next_review = (dt.date.today()
+                           + dt.timedelta(days=interval)).isoformat()
             attempts_svc.finish_attempt(
                 root.path, Path(ref["path"]), attempt_dir,
                 rating=rating,
@@ -198,8 +218,9 @@ def create_app(config: Config | None = None) -> FastAPI:
                 lesson=str(form.get("lesson", "")),
                 notes=str(form.get("notes", "")),
                 solution_opened=form.get("solution_opened") == "on",
-                next_review=entry["next_review"],
+                next_review=next_review,
             )
+            reviewing.record_review(root, ref["id"], rating)
         except ValueError as exc:
             _, meta = attempts_svc.find_attempt(Path(ref["path"]), attempt_dir)
             return templates.TemplateResponse(request, "finish.html", {

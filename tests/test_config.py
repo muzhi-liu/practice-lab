@@ -53,3 +53,13 @@ def test_empty_editor_rejected(tmp_path):
     root = _write(tmp_path, '[editor]\ncommand = ""\n')
     with pytest.raises(ConfigError, match="editor"):
         load_config(root)
+
+
+def test_config_with_utf8_bom_is_accepted(tmp_path):
+    """PowerShell 5.1's Set-Content -Encoding utf8 writes a BOM - must work."""
+    (tmp_path / "practices").mkdir()
+    private = tmp_path / "content"
+    body = f'[content]\nprivate_root = "{private.as_posix()}"\n'
+    (tmp_path / CONFIG_FILENAME).write_bytes(b"\xef\xbb\xbf" + body.encode("utf-8"))
+    cfg = load_config(tmp_path)
+    assert cfg.private_root is not None

@@ -53,9 +53,11 @@ def cmd_start(config: Config, open_browser: bool = True) -> int:
     existing = _existing_server(config)
     if existing:
         url = f"http://{HOST}:{existing}/"
-        print(f"Practice Lab is already running at {url} - opening it.")
         if open_browser:
+            print(f"Practice Lab is already running at {url} - opening it.")
             webbrowser.open(url)
+        else:
+            print(f"Practice Lab is already running at {url}")
         return 0
 
     from .webapp import create_app

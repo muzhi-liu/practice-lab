@@ -94,7 +94,9 @@ def load_config(repo_root: Path | None = None) -> Config:
         return Config(demo_root=demo, private_root=None)
 
     try:
-        raw = tomllib.loads(cfg_path.read_text(encoding="utf-8"))
+        # utf-8-sig: Windows editors and PowerShell's Set-Content often write
+        # a BOM, which strict tomllib parsing would reject.
+        raw = tomllib.loads(cfg_path.read_text(encoding="utf-8-sig"))
     except tomllib.TOMLDecodeError as exc:
         raise ConfigError(f"{cfg_path} is not valid TOML: {exc}") from exc
 

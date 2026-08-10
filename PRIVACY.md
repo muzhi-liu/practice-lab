@@ -39,5 +39,7 @@ the public website.
 
 Publishing is opt-in (push to your GitHub + enable Pages). Before doing so,
 decide whether `progress/progress.yml` and your practice pages' Personal
-reflection sections are things you want public; `.gitignore` templates for
-keeping them private are described in the README.
+reflection sections are things you want public. To keep the progress file
+private, uncomment the `progress/progress.yml` line already present in
+`.gitignore`; the "Keeping your records private" section of the How to Use
+page covers the details.
