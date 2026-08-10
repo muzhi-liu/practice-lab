@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Quarto build outputs
+/_site/
+/.quarto/
+practices/**/*.html
+practices/**/*_files/
+
+# R
+.Rproj.user/
+.Rhistory
+.RData
+
+# Generated model outputs (recreated by running the solutions)
+practices/**/solutions/submission.csv
+practices/**/solutions/submission_r.csv
+
+# OS noise
+.DS_Store
+Thumbs.db
+
+# To keep your personal review history off the published site, uncomment:
+# progress/progress.yml
+
+**/*.quarto_ipynb

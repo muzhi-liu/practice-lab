@@ -1,0 +1,8 @@
+# Spaced-review state, managed by tools/review.py - edit by hand only if you
+# keep the shape: practices -> <id> -> {status, interval_days, last_reviewed,
+# next_review, history: [{date, rating}]}.
+#
+# This file is YOURS: it lives only in your copy of the repository and is
+# never transmitted anywhere. To keep it out of your own published site,
+# add it to .gitignore.
+practices: {}

@@ -1,0 +1,88 @@
+---
+title: "How to Use the Lab"
+toc: true
+---
+
+This page is the operating manual. The [README](https://github.com/muzhi-liu/practice-lab#readme)
+covers one-time installation; this page covers the daily loop.
+
+## The practice loop
+
+1. **Pick a practice** — from the [catalog](index.qmd), the
+   [dashboard](dashboard.qmd), or let the tools choose:
+
+   ```powershell
+   python tools/review.py due       # what's scheduled for today
+   python tools/review.py random    # or surprise me
+   ```
+
+2. **Open the practice page** in Positron (or VS Code with the Quarto
+   extension): `practices/<id>-<slug>/python.qmd` or `r.qmd`. Read the
+   problem statement, learning objectives, and the before-coding checklist.
+
+3. **Work in the "My attempt" section.** The attempt cells are ordinary
+   executable Quarto cells — put your cursor in a cell and press
+   `Ctrl+Shift+Enter` (Windows) / `Cmd+Shift+Enter` (Mac) to run it.
+   Nothing in the attempt section is graded or overwritten.
+
+4. **Stuck? Open Hint 1.** Still stuck? Hint 2. The hints escalate from a
+   nudge to a near-spoiler. Only then open the complete solution and its
+   explanation.
+
+5. **Check yourself** with the review questions at the bottom — answers are
+   collapsed, so answer out loud (or on paper) first.
+
+6. **Record the session:**
+
+   ```powershell
+   python tools/review.py complete <id> --rating good
+   ```
+
+   Ratings: `again` (couldn't do it), `hard`, `good`, `easy`. The
+   [Review Queue](review-queue.qmd) page documents exactly how each rating
+   schedules the next review.
+
+## Creating a new practice
+
+```powershell
+python tools/new_practice.py --title "Train-validation-test split" `
+  --topics machine-learning,validation --languages python,r --difficulty 2
+```
+
+The generator assigns the next sequential id, creates the folder from the
+templates, validates the metadata, rebuilds the dashboard data, and prints
+exactly which files to edit next. Add the new pages to the `sidebar:` section
+of `_quarto.yml` when you want them in the site navigation.
+
+Write the official solution as a plain script in the practice's `solutions/`
+folder and give it a test in `tests/` — the check suite then proves forever
+that your solution still runs.
+
+## Running official solutions
+
+Solutions are plain scripts, not notebook state — run them from the
+repository root:
+
+```powershell
+python practices/<id>-<slug>/solutions/solution.py
+Rscript practices/<id>-<slug>/solutions/solution.R
+```
+
+## Previewing the site
+
+```powershell
+scripts/preview.ps1        # rebuilds dashboard data, then quarto preview
+```
+
+Quarto watches for changes and reloads the browser. Full-text search (the
+magnifying glass in the navbar) works in the preview and on any published
+copy.
+
+## Keeping your records private
+
+Everything already stays on your machine unless *you* publish it. If you do
+publish your copy (GitHub Pages), two extra options:
+
+- keep personal notes out of the `## Personal reflection` sections, or
+- add `progress/progress.yml` to `.gitignore` — the review CLI works
+  identically; your review history simply never leaves your computer.

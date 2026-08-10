@@ -1,0 +1,67 @@
+project:
+  type: website
+  output-dir: _site
+  render:
+    - "*.qmd"
+    - "practices/**/*.qmd"
+    - "!templates/"
+  resources:
+    - "assets/data/*.json"
+
+# Code cells are NOT executed at render time. This is deliberate:
+#   * practice pages contain learner TODO cells that must not fail the build
+#   * official solutions are executed and verified by the test suite instead
+#     (pytest + testthat; see tools/check_all.py)
+# Run cells interactively in Positron / VS Code while you work.
+execute:
+  enabled: false
+
+website:
+  title: "Practice Lab"
+  description: "A local-first, spaced-review system for practicing R and Python with executable documents, collapsed solutions, and plain-text record keeping."
+  site-url: https://muzhi-liu.com/practice-lab/
+  repo-url: https://github.com/muzhi-liu/practice-lab
+  navbar:
+    background: dark
+    search: true
+    left:
+      - href: index.qmd
+        text: Home
+      - href: dashboard.qmd
+        text: Dashboard
+      - href: review-queue.qmd
+        text: Review Queue
+      - href: guide.qmd
+        text: How to Use
+    right:
+      - icon: github
+        href: https://github.com/muzhi-liu/practice-lab
+        aria-label: GitHub repository
+  sidebar:
+    style: docked
+    collapse-level: 2
+    contents:
+      - index.qmd
+      - dashboard.qmd
+      - review-queue.qmd
+      - guide.qmd
+      # Practices you create appear here: add a section per practice, e.g.
+      # - section: "Practices"
+      #   contents:
+      #     - practices/<id>-<slug>/concepts.qmd
+      #     - practices/<id>-<slug>/python.qmd
+      #     - practices/<id>-<slug>/r.qmd
+  page-footer:
+    left: "Practice Lab — built by Muzhi Liu with [Quarto](https://quarto.org) and [Claude Code](https://claude.com/claude-code)."
+    right: "[Source](https://github.com/muzhi-liu/practice-lab)"
+
+format:
+  html:
+    theme: cosmo
+    css: styles.css
+    toc: true
+    toc-depth: 3
+    code-copy: true
+    code-overflow: wrap
+    link-external-newwindow: true
+    smooth-scroll: true

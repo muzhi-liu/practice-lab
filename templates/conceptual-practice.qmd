@@ -1,0 +1,31 @@
+---
+title: "{{title}} — Concepts"
+---
+
+<!-- Practice {{id}}: language-agnostic ideas shared by the python/r pages. -->
+
+## The big idea
+
+*One paragraph: what is this practice really about?*
+
+## Definitions
+
+*Precise definitions of the terms this practice uses.*
+
+## Why it matters
+
+*Where this shows up in real work.*
+
+## Pitfalls and misconceptions
+
+*What do people usually get wrong?*
+
+## Mental model
+
+*A diagram, table, or analogy that makes the idea stick.*
+
+## Check your understanding
+
+::: {.callout-caution collapse="true" title="Q. …"}
+*answer*
+:::

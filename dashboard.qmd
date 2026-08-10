@@ -1,0 +1,47 @@
+---
+title: "Dashboard"
+toc: false
+---
+
+A snapshot of the whole lab, generated from each practice's `metadata.yml` and
+the progress tracker (`progress/progress.yml`) by `tools/build_dashboard.py`.
+Rebuild it any time with:
+
+```powershell
+python tools/build_dashboard.py
+```
+
+```{=html}
+<div class="cpl-stats" id="stats">Loading…</div>
+
+<h2>Practices by status</h2>
+<div id="by-status"></div>
+
+<h2>Practices by topic</h2>
+<div id="by-topic"></div>
+
+<h2>Practices by language</h2>
+<div id="by-lang"></div>
+
+<h2>Due for review</h2>
+<div id="due-list"></div>
+
+<h2>Lowest confidence</h2>
+<div id="low-confidence"></div>
+
+<h2>Recently added</h2>
+<div id="recent"></div>
+
+<h2>All practices</h2>
+<div class="cpl-filters">
+  <select id="f-topic"><option value="">All topics</option></select>
+  <select id="f-lang"><option value="">All languages</option></select>
+  <select id="f-diff"><option value="">All difficulties</option></select>
+  <select id="f-status"><option value="">All statuses</option></select>
+  <button id="btn-random" type="button">🎲 Random practice</button>
+</div>
+<div id="catalog"></div>
+
+<script src="assets/js/catalog.js"></script>
+<script>window.addEventListener('DOMContentLoaded', () => CPL.renderDashboard('assets/data/practices.json', 'assets/data/progress.json'));</script>
+```

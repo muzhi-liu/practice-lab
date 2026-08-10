@@ -1,0 +1,13 @@
+# Python dependencies for the Coding Practice Lab.
+# Install once into the project venv:  pip install -r requirements.txt
+# Bounded majors: new minor versions are fine, breaking majors are not.
+pandas>=2.2,<3
+numpy>=1.26,<3
+scikit-learn>=1.4,<2
+xgboost>=2.0,<4
+pytest>=8,<9
+pyyaml>=6,<7
+# Lets Positron/VS Code run .qmd Python cells interactively (not needed for
+# rendering the site, which does not execute cells - see _quarto.yml).
+ipykernel>=6,<7
+jupyter-cache>=1,<2

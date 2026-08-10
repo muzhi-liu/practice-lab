@@ -1,0 +1,143 @@
+---
+title: "{{title}} — Python"
+execute:
+  eval: false
+---
+
+<!-- Practice {{id}}. Cells are not executed at render time (see _quarto.yml);
+     run them interactively in Positron/VS Code with Ctrl+Shift+Enter. -->
+
+## Problem statement
+
+*State the task in plain language. What are the inputs, what must be produced,
+and how will you know it is correct?*
+
+## Learning objectives
+
+After completing this practice you should be able to:
+
+- objective 1
+- objective 2
+
+## Concepts and definitions
+
+See [concepts](concepts.qmd) for the shared background. Add any
+Python-specific notes here.
+
+## Input / output description
+
+| Item | Description |
+|---|---|
+| Input | *files/objects the code starts from* |
+| Output | *what the finished code must produce* |
+
+## Before-coding checklist
+
+::: {.callout-important appearance="simple" icon=false}
+- [ ] I can restate the problem without looking at it
+- [ ] I know what the output should look like for a tiny example
+- [ ] I have identified the tricky part
+- [ ] I know how I will check my answer
+:::
+
+## My attempt
+
+Work here. Run cells interactively; nothing below overwrites this section.
+
+```{python}
+# your code
+
+
+```
+
+```{python}
+# more space
+
+
+```
+
+## Hint 1
+
+::: {.callout-tip collapse="true" title="Hint 1 — a nudge"}
+*First, gentle hint.*
+:::
+
+## Hint 2
+
+::: {.callout-tip collapse="true" title="Hint 2 — almost a spoiler"}
+*Second, more specific hint.*
+:::
+
+## Complete solution
+
+::: {.callout-note collapse="true" title="Official solution — open only after a real attempt"}
+
+The official, tested script lives at `solutions/solution.py`. Run it with:
+
+```bash
+python practices/{{id}}-*/solutions/solution.py
+```
+
+```{python}
+# paste or include the core solution here
+```
+
+:::
+
+## Line-by-line explanation
+
+::: {.callout-note collapse="true" title="What each part does"}
+*Explain the solution in order, focusing on the non-obvious lines.*
+:::
+
+## Design decisions
+
+*Why this approach and not the alternatives? What trade-offs were made?*
+
+## Common mistakes
+
+- mistake 1 and why it happens
+- mistake 2
+
+## Alternative solution
+
+::: {.callout-note collapse="true" title="Another way to do it"}
+*A different idiom, library, or algorithm — and when you would prefer it.*
+:::
+
+## Extensions and harder variants
+
+- variant 1
+- variant 2
+
+## Review questions
+
+Answer out loud *before* expanding.
+
+::: {.callout-caution collapse="true" title="Q1. …"}
+*answer*
+:::
+
+::: {.callout-caution collapse="true" title="Q2. …"}
+*answer*
+:::
+
+::: {.callout-caution collapse="true" title="Q3. …"}
+*answer*
+:::
+
+::: {.callout-caution collapse="true" title="Q4. …"}
+*answer*
+:::
+
+::: {.callout-caution collapse="true" title="Q5. …"}
+*answer*
+:::
+
+## Personal reflection
+
+*What was hard? What would you do differently? Date your entries.*
+
+## References and related practices
+
+- related practice ids, books, links

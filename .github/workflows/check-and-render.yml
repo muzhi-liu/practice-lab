@@ -1,0 +1,72 @@
+# CI: validate metadata, run the Python tests (which execute the official
+# Python solution end-to-end), render the Quarto site, and publish it to the
+# gh-pages branch.
+#
+# HONEST LIMITATION - R *tests* do NOT run in CI yet. R itself IS installed
+# below, but only with knitr+rmarkdown so Quarto can render the r.qmd pages
+# (the knitr engine needs R even though no cells execute). Restoring the full
+# modeling package set (tidyverse + ranger + xgboost) is the slow, fragile
+# part; the R tests run locally via `python tools/check_all.py` /
+# `scripts/check.ps1`. To add R test CI later:
+#   1. add r-lib/actions/setup-r-dependencies@v2 with packages: dplyr, readr,
+#      tidyr, lubridate, ranger, pROC, xgboost, testthat, tibble
+#   2. add a step: Rscript tools/run_r_tests.R
+name: check-and-render
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write # needed to push the rendered site to gh-pages
+
+jobs:
+  check-and-render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate practice metadata
+        run: python tools/validate_metadata.py
+
+      - name: Build dashboard data
+        run: python tools/build_dashboard.py
+
+      - name: Run Python tests (exit 5 = no tests yet, fine for a fresh copy)
+        run: |
+          set +e
+          python -m pytest practices -v --tb=short
+          code=$?
+          if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
+
+      - name: Set up R (rendering only - see limitation note above)
+        uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - name: Install knitr + rmarkdown (needed to render r.qmd pages)
+        run: Rscript -e "install.packages(c('knitr', 'rmarkdown'))"
+
+      - name: Set up Quarto
+        uses: quarto-dev/quarto-actions/setup@v2
+
+      - name: Render site
+        run: quarto render
+
+      - name: Deploy to gh-pages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: JamesIves/github-pages-deploy-action@v4
+        with:
+          folder: _site
+          branch: gh-pages

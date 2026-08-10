@@ -1,0 +1,22 @@
+# Practice metadata - validated by tools/validate_metadata.py.
+# Allowed values:
+#   status:     new | learning | review | mastered
+#   difficulty: 1-5      confidence: 1-5
+#   languages:  python | r | sql | conceptual
+# Dates are YYYY-MM-DD; last_reviewed/next_review may be null until the first
+# review is recorded with tools/review.py.
+id: {{id}}
+title: "{{title}}"
+date_created: {{date}}
+date_updated: {{date}}
+topics: {{topics}}
+languages: {{languages}}
+difficulty: {{difficulty}}
+estimated_minutes: {{minutes}}
+status: new
+confidence: 1
+last_reviewed: null
+next_review: null
+source: ""            # where the problem came from (book, course, paper, own idea)
+prerequisites: []      # ids of practices to do first, e.g. [stat-001]
+related_practices: []  # ids of similar/follow-up practices

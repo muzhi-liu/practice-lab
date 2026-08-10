@@ -1,0 +1,82 @@
+---
+title: "Practice Lab"
+subtitle: "A local-first system for practicing R and Python, with structured record keeping"
+toc: false
+---
+
+::: {.callout-note appearance="simple" icon=false}
+**What this is.** An interface I built for practicing R and Python and
+keeping structured, versioned records of my own exercises. It organizes
+executable practice documents, self-testing with collapsed hints and
+solutions, spaced review, and automated checks around established tools —
+[Quarto](https://quarto.org), Jupyter/knitr cells, and Git. Everything is
+plain text and runs entirely on your own machine: no accounts, no database,
+no cloud service.
+
+**Your data stays yours.** This site is static documentation — it collects
+nothing. If you copy the repository to practice with it, your attempts, your
+practice files, and your review history live only in *your* copy, on your
+computer (or your own GitHub account if you choose to push). Nothing is ever
+transmitted to me.
+:::
+
+## How it works
+
+Every practice you create is a folder with a consistent, self-testing shape:
+
+| Piece | What it does |
+|---|---|
+| `concepts.qmd` | The ideas shared by all languages — definitions, pitfalls, intuition |
+| `python.qmd` / `r.qmd` | The exercise: problem statement, **your attempt cells**, collapsed hints, collapsed solution, explanation, review questions |
+| `data/` | Small local datasets so everything runs offline |
+| `solutions/` | Official solutions as plain scripts, executed by the test suite |
+| `tests/` | pytest / testthat checks that the solutions actually run |
+| `metadata.yml` | Topics, difficulty, status, and spaced-review dates |
+
+Hints and solutions are **collapsed by default**, so a page doubles as a
+self-test when you return to it weeks later. A four-rating review scheduler
+(`again` / `hard` / `good` / `easy`) decides when that return should happen —
+the [Review Queue](review-queue.qmd) documents the exact arithmetic.
+
+## Use it yourself
+
+This repository is a **template**. To run your own practice log:
+
+1. Click **Use this template** on
+   [GitHub](https://github.com/muzhi-liu/practice-lab) (or clone it) — you
+   get a fresh, empty copy under your own account.
+2. Follow the [README](https://github.com/muzhi-liu/practice-lab#readme)
+   setup (one script creates the Python environment and checks Quarto/R).
+3. Create your first practice:
+
+   ```powershell
+   python tools/new_practice.py --title "My first practice" `
+     --topics statistics --languages python,r --difficulty 2
+   ```
+
+4. Work through it in Positron or VS Code, then record the session:
+
+   ```powershell
+   python tools/review.py complete <id> --rating good
+   ```
+
+The **[How to Use](guide.qmd)** page walks through the daily loop; the
+**[Dashboard](dashboard.qmd)** shows your catalog, review load, and
+confidence levels once practices exist.
+
+## Practice catalog
+
+```{=html}
+<div class="cpl-filters">
+  <select id="f-topic"><option value="">All topics</option></select>
+  <select id="f-lang"><option value="">All languages</option></select>
+  <select id="f-diff"><option value="">All difficulties</option></select>
+  <button id="btn-random" type="button">Random practice</button>
+</div>
+<div id="catalog">Loading catalog…</div>
+<script src="assets/js/catalog.js"></script>
+<script>window.addEventListener('DOMContentLoaded', () => CPL.renderCatalog('assets/data/practices.json'));</script>
+```
+
+*(This public copy ships empty by design — the catalog fills up with whatever
+you create in your own copy.)*
