@@ -1,0 +1,167 @@
+[
+  {
+    "objectID": "review-queue.html",
+    "href": "review-queue.html",
+    "title": "Review Queue",
+    "section": "",
+    "text": "Spaced review keeps solved problems from quietly evaporating. Each completed practice has a next_review date; when the date arrives it shows up here and in python tools/review.py due.",
+    "crumbs": [
+      "Home",
+      "Review Queue"
+    ]
+  },
+  {
+    "objectID": "review-queue.html#due-today",
+    "href": "review-queue.html#due-today",
+    "title": "Review Queue",
+    "section": "Due today",
+    "text": "Due today\nLoading…\n\n\n\n\n\n\n\n\nThis page reflects the progress file at the time the site was last built. For a live answer, the command line is authoritative: python tools/review.py due.",
+    "crumbs": [
+      "Home",
+      "Review Queue"
+    ]
+  },
+  {
+    "objectID": "review-queue.html#how-reviewing-works",
+    "href": "review-queue.html#how-reviewing-works",
+    "title": "Review Queue",
+    "section": "How reviewing works",
+    "text": "How reviewing works\n\nOpen a due practice and re-attempt it without opening the solution.\nUse the review questions at the bottom of the page as a self-test.\nRecord how it went:\n\npython tools/review.py complete &lt;id&gt; --rating good",
+    "crumbs": [
+      "Home",
+      "Review Queue"
+    ]
+  },
+  {
+    "objectID": "review-queue.html#the-schedule",
+    "href": "review-queue.html#the-schedule",
+    "title": "Review Queue",
+    "section": "The schedule",
+    "text": "The schedule\nThe scheduler is deliberately simple — four ratings, transparent arithmetic, stored as plain YAML in progress/progress.yml:\n\n\n\n\n\n\n\n\nRating\nMeaning\nNext review\n\n\n\n\nagain\nCould not do it without the solution\ntomorrow (interval resets to 1 day)\n\n\nhard\nSolved, but slowly or with hints\nin 3 days\n\n\ngood\nSolved comfortably\nin 7 days, or double the previous interval if that is longer\n\n\neasy\nTrivial; over-learned\nin 21 days, or double the previous interval if that is longer\n\n\n\nIntervals are capped at 90 days so nothing disappears forever. That is the entire algorithm — no hidden ease factors. If you outgrow it, the progress file is plain YAML and easy to migrate.",
+    "crumbs": [
+      "Home",
+      "Review Queue"
+    ]
+  },
+  {
+    "objectID": "guide.html",
+    "href": "guide.html",
+    "title": "How to Use the Lab",
+    "section": "",
+    "text": "This page is the operating manual. The README covers one-time installation; this page covers the daily loop.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#the-practice-loop",
+    "href": "guide.html#the-practice-loop",
+    "title": "How to Use the Lab",
+    "section": "The practice loop",
+    "text": "The practice loop\n\nPick a practice — from the catalog, the dashboard, or let the tools choose:\npython tools/review.py due       # what's scheduled for today\npython tools/review.py random    # or surprise me\nOpen the practice page in Positron (or VS Code with the Quarto extension): practices/&lt;id&gt;-&lt;slug&gt;/python.qmd or r.qmd. Read the problem statement, learning objectives, and the before-coding checklist.\nWork in the “My attempt” section. The attempt cells are ordinary executable Quarto cells — put your cursor in a cell and press Ctrl+Shift+Enter (Windows) / Cmd+Shift+Enter (Mac) to run it. Nothing in the attempt section is graded or overwritten.\nStuck? Open Hint 1. Still stuck? Hint 2. The hints escalate from a nudge to a near-spoiler. Only then open the complete solution and its explanation.\nCheck yourself with the review questions at the bottom — answers are collapsed, so answer out loud (or on paper) first.\nRecord the session:\npython tools/review.py complete &lt;id&gt; --rating good\nRatings: again (couldn’t do it), hard, good, easy. The Review Queue page documents exactly how each rating schedules the next review.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#creating-a-new-practice",
+    "href": "guide.html#creating-a-new-practice",
+    "title": "How to Use the Lab",
+    "section": "Creating a new practice",
+    "text": "Creating a new practice\npython tools/new_practice.py --title \"Train-validation-test split\" `\n  --topics machine-learning,validation --languages python,r --difficulty 2\nThe generator assigns the next sequential id, creates the folder from the templates, validates the metadata, rebuilds the dashboard data, and prints exactly which files to edit next. Add the new pages to the sidebar: section of _quarto.yml when you want them in the site navigation.\nWrite the official solution as a plain script in the practice’s solutions/ folder and give it a test in tests/ — the check suite then proves forever that your solution still runs.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#running-official-solutions",
+    "href": "guide.html#running-official-solutions",
+    "title": "How to Use the Lab",
+    "section": "Running official solutions",
+    "text": "Running official solutions\nSolutions are plain scripts, not notebook state — run them from the repository root:\npython practices/&lt;id&gt;-&lt;slug&gt;/solutions/solution.py\nRscript practices/&lt;id&gt;-&lt;slug&gt;/solutions/solution.R",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#previewing-the-site",
+    "href": "guide.html#previewing-the-site",
+    "title": "How to Use the Lab",
+    "section": "Previewing the site",
+    "text": "Previewing the site\nscripts/preview.ps1        # rebuilds dashboard data, then quarto preview\nQuarto watches for changes and reloads the browser. Full-text search (the magnifying glass in the navbar) works in the preview and on any published copy.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "guide.html#keeping-your-records-private",
+    "href": "guide.html#keeping-your-records-private",
+    "title": "How to Use the Lab",
+    "section": "Keeping your records private",
+    "text": "Keeping your records private\nEverything already stays on your machine unless you publish it. If you do publish your copy (GitHub Pages), two extra options:\n\nkeep personal notes out of the ## Personal reflection sections, or\nadd progress/progress.yml to .gitignore — the review CLI works identically; your review history simply never leaves your computer.",
+    "crumbs": [
+      "Home",
+      "How to Use the Lab"
+    ]
+  },
+  {
+    "objectID": "dashboard.html",
+    "href": "dashboard.html",
+    "title": "Dashboard",
+    "section": "",
+    "text": "A snapshot of the whole lab, generated from each practice’s metadata.yml and the progress tracker (progress/progress.yml) by tools/build_dashboard.py. Rebuild it any time with:\npython tools/build_dashboard.py\nLoading…\n\nPractices by status\n\n\nPractices by topic\n\n\nPractices by language\n\n\nDue for review\n\n\nLowest confidence\n\n\nRecently added\n\n\nAll practices\n\n  All topics\n  All languages\n  All difficulties\n  All statuses\n  🎲 Random practice",
+    "crumbs": [
+      "Home",
+      "Dashboard"
+    ]
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Practice Lab",
+    "section": "",
+    "text": "What this is. An interface I built for practicing R and Python and keeping structured, versioned records of my own exercises. It organizes executable practice documents, self-testing with collapsed hints and solutions, spaced review, and automated checks around established tools — Quarto, Jupyter/knitr cells, and Git. Everything is plain text and runs entirely on your own machine: no accounts, no database, no cloud service.\nYour data stays yours. This site is static documentation — it collects nothing. If you copy the repository to practice with it, your attempts, your practice files, and your review history live only in your copy, on your computer (or your own GitHub account if you choose to push). Nothing is ever transmitted to me.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#how-it-works",
+    "href": "index.html#how-it-works",
+    "title": "Practice Lab",
+    "section": "How it works",
+    "text": "How it works\nEvery practice you create is a folder with a consistent, self-testing shape:\n\n\n\n\n\n\n\nPiece\nWhat it does\n\n\n\n\nconcepts.qmd\nThe ideas shared by all languages — definitions, pitfalls, intuition\n\n\npython.qmd / r.qmd\nThe exercise: problem statement, your attempt cells, collapsed hints, collapsed solution, explanation, review questions\n\n\ndata/\nSmall local datasets so everything runs offline\n\n\nsolutions/\nOfficial solutions as plain scripts, executed by the test suite\n\n\ntests/\npytest / testthat checks that the solutions actually run\n\n\nmetadata.yml\nTopics, difficulty, status, and spaced-review dates\n\n\n\nHints and solutions are collapsed by default, so a page doubles as a self-test when you return to it weeks later. A four-rating review scheduler (again / hard / good / easy) decides when that return should happen — the Review Queue documents the exact arithmetic.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#use-it-yourself",
+    "href": "index.html#use-it-yourself",
+    "title": "Practice Lab",
+    "section": "Use it yourself",
+    "text": "Use it yourself\nThis repository is a template. To run your own practice log:\n\nClick Use this template on GitHub (or clone it) — you get a fresh, empty copy under your own account.\nFollow the README setup (one script creates the Python environment and checks Quarto/R).\nCreate your first practice:\npython tools/new_practice.py --title \"My first practice\" `\n  --topics statistics --languages python,r --difficulty 2\nWork through it in Positron or VS Code, then record the session:\npython tools/review.py complete &lt;id&gt; --rating good\n\nThe How to Use page walks through the daily loop; the Dashboard shows your catalog, review load, and confidence levels once practices exist.",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  },
+  {
+    "objectID": "index.html#practice-catalog",
+    "href": "index.html#practice-catalog",
+    "title": "Practice Lab",
+    "section": "Practice catalog",
+    "text": "Practice catalog\n\n  All topics\n  All languages\n  All difficulties\n  Random practice\n\nLoading catalog…\n\n\n(This public copy ships empty by design — the catalog fills up with whatever you create in your own copy.)",
+    "crumbs": [
+      "Home",
+      "Practice Lab"
+    ]
+  }
+]
