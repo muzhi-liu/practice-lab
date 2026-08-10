@@ -17,9 +17,39 @@ import sys
 import urllib.request
 import webbrowser
 
-from .config import PORT_FILE, Config, ConfigError, load_config
+from .config import PORT_FILE, REPO_ROOT, Config, ConfigError, load_config
 
 HOST = "127.0.0.1"
+LOG_FILE = REPO_ROOT / ".practice-lab.log"
+
+
+def _ensure_streams() -> None:
+    """Under pythonw.exe (the windowless Desktop shortcut) stdout/stderr are
+    None, which crashes uvicorn's logging setup. Point them at a log file so
+    the app runs and problems stay debuggable."""
+    if sys.stdout is None or sys.stderr is None:
+        log = open(LOG_FILE, "a", buffering=1, encoding="utf-8")
+        sys.stdout = sys.stdout or log
+        sys.stderr = sys.stderr or log
+
+
+def _open_when_ready(url: str, port: int, timeout_s: float = 20.0) -> None:
+    """Open the browser only once the server actually accepts connections -
+    otherwise the user lands on ERR_CONNECTION_REFUSED."""
+    import threading
+    import time
+
+    def poll() -> None:
+        deadline = time.monotonic() + timeout_s
+        while time.monotonic() < deadline:
+            try:
+                with socket.create_connection((HOST, port), timeout=0.5):
+                    break
+            except OSError:
+                time.sleep(0.25)
+        webbrowser.open(url)
+
+    threading.Thread(target=poll, daemon=True).start()
 
 
 def _existing_server(config: Config) -> int | None:
@@ -67,9 +97,13 @@ def cmd_start(config: Config, open_browser: bool = True) -> int:
     PORT_FILE.write_text(str(port), encoding="utf-8")
     print(f"Practice Lab dashboard: {url}  (Ctrl+C to stop)")
     if open_browser:
-        webbrowser.open(url)
+        _open_when_ready(url, port)
     try:
         uvicorn.run(app, host=HOST, port=port, log_level="warning")
+    except Exception as exc:
+        # Windowless launches have no console - leave a diagnosable trace.
+        print(f"Practice Lab server failed to start: {exc!r}")
+        raise
     finally:
         PORT_FILE.unlink(missing_ok=True)
     return 0
@@ -97,6 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("config", help="show the resolved configuration")
     sub.add_parser("check", help="validate configuration and exit")
     args = parser.parse_args(argv)
+    _ensure_streams()
 
     if not args.command:
         parser.print_help()

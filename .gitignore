@@ -36,3 +36,4 @@ build/
 
 # Attempts are personal practice sessions - never published
 practices/**/attempts/
+.practice-lab.log
