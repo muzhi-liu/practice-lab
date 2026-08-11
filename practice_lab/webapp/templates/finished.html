@@ -20,7 +20,9 @@
 
 <p>
   {% if next_due %}
-  <form method="post" action="/practice-now" class="inline">
+  <form method="post" action="/start/{{ next_due.root }}/{{ next_due.dir }}" class="inline">
+    <input type="hidden" name="language"
+           value="{{ config.default_language if config.default_language in next_due.languages else (next_due.languages[0] if next_due.languages else 'python') }}">
     <button class="btn-accent" type="submit">Start next due review: {{ next_due.title }}</button>
   </form>
   {% endif %}

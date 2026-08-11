@@ -71,7 +71,7 @@ def extract_problem_statement(practice_dir: Path, language: str) -> str | None:
         if not page.exists():
             continue
         text = page.read_text(encoding="utf-8")
-        match = re.search(r"^## Problem statement\s*$(.*?)(?=^## )",
+        match = re.search(r"^## Problem statement\s*$(.*?)(?=^## |\Z)",
                           text, re.M | re.S)
         if match and match.group(1).strip():
             return match.group(1).strip()

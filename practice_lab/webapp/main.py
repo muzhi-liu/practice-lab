@@ -11,7 +11,11 @@ import datetime as dt
 import secrets
 from pathlib import Path
 
-from fastapi import FastAPI, Request, UploadFile
+from fastapi import FastAPI, Request
+# request.form() yields starlette's UploadFile (fastapi's merely subclasses
+# it, and depending on the fastapi version isinstance against the fastapi
+# class is False) - always check against the starlette base class.
+from starlette.datastructures import UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -422,6 +426,9 @@ def create_app(config: Config | None = None) -> FastAPI:
                     attempt_dir: str):
         ref = _ref(root_key, dir_name)
         _, meta = attempts_svc.find_attempt(Path(ref["path"]), attempt_dir)
+        if meta.get("completed_at"):     # stale link -> show the result page
+            return RedirectResponse(
+                f"/finished/{root_key}/{dir_name}/{attempt_dir}", status_code=303)
         return render(request, "finish.html", {
             "ref": ref, "attempt": meta, "attempt_dir": attempt_dir,
             "elapsed_minutes": attempts_svc.elapsed_minutes(meta),

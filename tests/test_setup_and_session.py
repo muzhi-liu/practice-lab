@@ -235,3 +235,71 @@ def test_elapsed_minutes_and_manual_override(tmp_root, client, config):
         "mistake": "", "lesson": ""})
     done = attempts_svc.list_attempts(directory)[-1]
     assert done["time_spent_minutes"] == 55
+
+
+def test_web_upload_reaches_data_and_attempt_embeds_it(client, config):
+    """Regression: multipart uploads must survive the web route (starlette
+    UploadFile isinstance bug) and make the attempt self-contained."""
+    resp = client.post("/add", data={
+        "problem_text": "Read the attached table and plot it.",
+        "topics": "statistics", "languages": ["python"], "action": "start"},
+        files=[("attachments", ("scatter plot.png", b"\x89PNG\r\n\x1a\nfake",
+                                "image/png")),
+               ("attachments", ("table.csv", b"a,b\n1,2\n", "text/csv"))],
+        follow_redirects=False)
+    assert resp.status_code == 303 and "/session/" in resp.headers["location"]
+    ref = next(r for r in catalog.load_all(config)
+               if r["title"].startswith("Read the attached table"))
+    data_dir = Path(ref["path"]) / "data"
+    names = sorted(p.name for p in data_dir.iterdir())
+    assert "scatter-plot.png" in names and "table.csv" in names
+    body = Path(ref["open_attempt"]["work_file"]).read_text(encoding="utf-8")
+    assert "![scatter-plot.png](../../data/scatter-plot.png)" in body
+    assert "table.csv" in body
+
+
+def test_attachment_only_capture_works(client, config):
+    """A screenshot alone is a valid question (title derived from filename)."""
+    resp = client.post("/add", data={
+        "topics": "", "languages": ["python"], "action": "inbox"},
+        files=[("attachments", ("regression_homework.png",
+                                b"\x89PNG\r\n\x1a\nfake", "image/png"))],
+        follow_redirects=False)
+    assert resp.status_code == 303, resp.text
+    ref = next(r for r in catalog.load_all(config)
+               if "regression homework" in (r["title"] or ""))
+    assert ref["inbox"]
+
+
+def test_upload_size_limit_enforced_on_web_route(client):
+    big = b"x" * (21 * 1024 * 1024)   # over the 20 MB per-file limit
+    resp = client.post("/add", data={
+        "problem_text": "big file", "topics": "statistics",
+        "languages": ["python"], "action": "inbox"},
+        files=[("attachments", ("big.csv", big, "text/csv"))])
+    assert resp.status_code == 400 and "limit" in resp.text
+
+
+def test_prompt_extraction_when_problem_statement_is_last_section(tmp_root):
+    directory = tmp_root.practices_dir / "stat-099-legacy-tail"
+    directory.mkdir(parents=True)
+    (directory / "python.qmd").write_text(
+        "---\ntitle: x\n---\n\n## Problem statement\n\nThe tail-end prompt.\n",
+        encoding="utf-8")
+    from practice_lab.attempts import extract_problem_statement
+    assert extract_problem_statement(directory, "python") == "The tail-end prompt."
+
+
+def test_stale_finish_link_redirects_to_result_page(client, config):
+    client.post("/add", data={"title": "Stale finish", "problem_text": "x",
+                              "topics": "statistics", "languages": ["python"],
+                              "action": "start"})
+    ref = next(r for r in catalog.load_all(config) if r["title"] == "Stale finish")
+    ad = ref["open_attempt"]["attempt_dir"]
+    client.post(f"/finish/{ref['root']}/{ref['dir']}/{ad}", data={
+        "rating": "good", "solved_independently": "independent",
+        "hints_used": "0", "confidence": "4", "time_spent_minutes": "5",
+        "mistake": "", "lesson": ""})
+    r = client.get(f"/finish/{ref['root']}/{ref['dir']}/{ad}",
+                   follow_redirects=False)
+    assert r.status_code == 303 and "/finished/" in r.headers["location"]
